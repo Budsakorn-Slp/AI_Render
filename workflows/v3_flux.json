@@ -1,0 +1,133 @@
+{
+  "_readme": [
+    "AI Render Studio — V3 Flux Image Editing Workflow",
+    "Export your actual workflow from ComfyUI (Save > API format) and replace this file.",
+    "Then update the node ID map in prepare_flux_workflow() in app.py to match.",
+    "",
+    "Current injection map (app.py prepare_flux_workflow):",
+    "  Node '1'  → UNETLoader      (unet_name  ← env FLUX_UNET)",
+    "  Node '2'  → DualCLIPLoader  (clip_name1 ← env FLUX_CLIP1, clip_name2 ← env FLUX_CLIP2)",
+    "  Node '3'  → VAELoader       (vae_name   ← env FLUX_VAE)",
+    "  Node '4'  → LoadImage       (image      ← main input filename)",
+    "  Node '5'  → LoadImage       (image      ← reference image filename, fallback to main)",
+    "  Node '6'  → CLIPTextEncode  (text       ← final prompt with V3_DEFAULT_PROMPT prefix)",
+    "  Node '9'  → KSamplerAdvanced (noise_seed ← randomised per job)",
+    "",
+    "Key Flux differences from V2 (Stable Diffusion):",
+    "  - NO CheckpointLoaderSimple (Flux uses split loaders)",
+    "  - Uses UNETLoader + DualCLIPLoader + VAELoader",
+    "  - Uses FluxGuidance node instead of negative conditioning",
+    "  - cfg is typically 1.0 (Flux ignores CFG scale)",
+    "  - Sampler: euler, Scheduler: simple"
+  ],
+
+  "1": {
+    "class_type": "UNETLoader",
+    "_comment": "Flux UNET — set FLUX_UNET env var, e.g. flux1-dev.safetensors",
+    "inputs": {
+      "unet_name": "flux1-dev.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+
+  "2": {
+    "class_type": "DualCLIPLoader",
+    "_comment": "Flux text encoders — set FLUX_CLIP1 (T5) and FLUX_CLIP2 (CLIP-L) env vars",
+    "inputs": {
+      "clip_name1": "t5xxl_fp16.safetensors",
+      "clip_name2": "clip_l.safetensors",
+      "type": "flux"
+    }
+  },
+
+  "3": {
+    "class_type": "VAELoader",
+    "_comment": "Flux VAE — set FLUX_VAE env var, e.g. ae.safetensors",
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    }
+  },
+
+  "4": {
+    "class_type": "LoadImage",
+    "_comment": "INJECTION POINT: main input image — filled by prepare_flux_workflow()",
+    "inputs": {
+      "image": "input_placeholder.png",
+      "upload": "image"
+    }
+  },
+
+  "5": {
+    "class_type": "LoadImage",
+    "_comment": "INJECTION POINT: reference image — filled by prepare_flux_workflow() (falls back to main)",
+    "inputs": {
+      "image": "ref_placeholder.png",
+      "upload": "image"
+    }
+  },
+
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_comment": "INJECTION POINT: prompt — V3_DEFAULT_PROMPT + lighting + user input",
+    "inputs": {
+      "text": "PROMPT_PLACEHOLDER",
+      "clip": ["2", 0]
+    }
+  },
+
+  "7": {
+    "class_type": "VAEEncode",
+    "_comment": "Encode main image to latent space",
+    "inputs": {
+      "pixels": ["4", 0],
+      "vae": ["3", 0]
+    }
+  },
+
+  "8": {
+    "class_type": "FluxGuidance",
+    "_comment": "Flux guidance conditioning (replaces negative prompt)",
+    "inputs": {
+      "conditioning": ["6", 0],
+      "guidance": 3.5
+    }
+  },
+
+  "9": {
+    "class_type": "KSamplerAdvanced",
+    "_comment": "INJECTION POINT: noise_seed randomised per job by prepare_flux_workflow()",
+    "inputs": {
+      "model": ["1", 0],
+      "add_noise": "enable",
+      "noise_seed": 42,
+      "steps": 20,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": ["8", 0],
+      "negative": ["8", 0],
+      "latent_image": ["7", 0],
+      "start_at_step": 0,
+      "end_at_step": 10000,
+      "return_with_leftover_noise": "disable"
+    }
+  },
+
+  "10": {
+    "class_type": "VAEDecode",
+    "_comment": "Decode latent back to pixel space",
+    "inputs": {
+      "samples": ["9", 0],
+      "vae": ["3", 0]
+    }
+  },
+
+  "11": {
+    "class_type": "SaveImage",
+    "_comment": "Output saved as flux_render_XXXXX.png on the ComfyUI server",
+    "inputs": {
+      "filename_prefix": "flux_render",
+      "images": ["10", 0]
+    }
+  }
+}

@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queue — AI Render Studio</title>
+  <style>
+    /* ── Reset & Base ───────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:     #ffffff;
+      --bg:        #f9fafb;
+      --surface:   #ffffff;
+      --border:    #e5e7eb;
+      --border2:   #d1d5db;
+      --text1:     #111827;
+      --text2:     #374151;
+      --text3:     #6b7280;
+      --text4:     #9ca3af;
+      --accent:    #2563eb;
+      --accent-h:  #1d4ed8;
+      --accent-l:  #eff6ff;
+      --accent-b:  #bfdbfe;
+      --success:   #059669;
+      --success-l: #ecfdf5;
+      --success-b: #a7f3d0;
+      --warning:   #d97706;
+      --warning-l: #fffbeb;
+      --warning-b: #fde68a;
+      --error:     #dc2626;
+      --error-l:   #fef2f2;
+      --error-b:   #fecaca;
+      --radius:    10px;
+      --shadow:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --shadow2:   0 4px 12px rgba(0,0,0,.08);
+    }
+
+    html { font-size: 15px; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text1);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text1);
+    }
+
+    .logo-icon {
+      width: 30px;
+      height: 30px;
+      background: var(--text1);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-icon svg { color: white; }
+
+    .logo-name {
+      font-size: .9rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+    }
+
+    nav { display: flex; align-items: center; gap: 6px; }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: .83rem;
+      font-weight: 500;
+      color: var(--text3);
+      text-decoration: none;
+      transition: background .15s, color .15s;
+    }
+
+    .nav-link:hover { background: var(--bg); color: var(--text1); }
+    .nav-link.active { background: var(--accent-l); color: var(--accent); }
+
+    .btn-new {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: var(--text1);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-size: .83rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .15s;
+    }
+
+    .btn-new:hover { background: #1f2937; }
+
+    /* ── Main ───────────────────────────────────────────── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+    }
+
+    /* ── Title Row ──────────────────────────────────────── */
+    .title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -.025em;
+    }
+
+    .page-sub {
+      font-size: .85rem;
+      color: var(--text3);
+      margin-top: 3px;
+    }
+
+    /* ── Stats Bar ──────────────────────────────────────── */
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .82rem;
+      color: var(--text3);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-chip strong {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text1);
+    }
+
+    /* ── Poll indicator ─────────────────────────────────── */
+    .poll-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: .8rem;
+      color: var(--text4);
+    }
+
+    .poll-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse-dot 2s infinite;
+    }
+
+    .poll-dot.idle { background: var(--border2); animation: none; }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .4; }
+    }
+
+    /* ── Task Card ──────────────────────────────────────── */
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .task-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow .2s;
+    }
+
+    .task-card:hover { box-shadow: var(--shadow2); }
+
+    .task-card.status-done   { border-left: 3px solid var(--success); }
+    .task-card.status-processing { border-left: 3px solid var(--accent); }
+    .task-card.status-queued { border-left: 3px solid var(--warning); }
+    .task-card.status-error  { border-left: 3px solid var(--error); }
+
+    .task-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      flex-wrap: wrap;
+    }
+
+    .task-status-icon { flex-shrink: 0; }
+
+    .task-meta { flex: 1; min-width: 0; }
+
+    .task-id-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .task-id {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: .78rem;
+      color: var(--text3);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+    }
+
+    .badge-v2, .badge-v3 {
+      background: var(--bg);
+      color: var(--text3);
+      border: 1px solid var(--border);
+    }
+
+    .badge-queued    { background: var(--warning-l); color: var(--warning);  border: 1px solid var(--warning-b); }
+    .badge-processing{ background: var(--accent-l);  color: var(--accent);   border: 1px solid var(--accent-b); }
+    .badge-done      { background: var(--success-l); color: var(--success);  border: 1px solid var(--success-b); }
+    .badge-error     { background: var(--error-l);   color: var(--error);    border: 1px solid var(--error-b); }
+
+    .task-details {
+      font-size: .82rem;
+      color: var(--text3);
+    }
+
+    .task-details span { margin-right: 12px; }
+
+    .task-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .task-time {
+      font-size: .78rem;
+      color: var(--text4);
+    }
+
+    .queue-pos {
+      font-size: .78rem;
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    /* Processing spinner */
+    .spin-ring {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--accent-b);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error message ──────────────────────────────────── */
+    .task-error {
+      padding: 10px 20px 14px;
+      font-size: .82rem;
+      color: var(--error);
+      background: var(--error-l);
+      border-top: 1px solid var(--error-b);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* ── Images Grid ────────────────────────────────────── */
+    .task-images {
+      padding: 0 20px 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .images-label {
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text4);
+      margin-bottom: 12px;
+    }
+
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .image-item {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      aspect-ratio: 4/3;
+    }
+
+    .image-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .2s;
+    }
+
+    .image-item:hover img { transform: scale(1.02); }
+
+    .image-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0);
+      display: flex;
+      align-items: flex-end;
+      padding: 8px;
+      transition: background .2s;
+    }
+
+    .image-item:hover .image-overlay { background: rgba(0,0,0,.3); }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      background: var(--white);
+      color: var(--text1);
+      border: none;
+      border-radius: 6px;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity .2s, transform .2s;
+      box-shadow: var(--shadow2);
+    }
+
+    .image-item:hover .btn-download {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Empty State ────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--text4);
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      opacity: .35;
+    }
+
+    .empty-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text3);
+      margin-bottom: 6px;
+    }
+
+    .empty-sub {
+      font-size: .85rem;
+      margin-bottom: 24px;
+    }
+
+    .btn-start {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--text1);
+      color: var(--white);
+      border-radius: 9px;
+      font-size: .88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .15s;
+    }
+
+    .btn-start:hover { background: #1f2937; }
+
+    /* ── Clear history ──────────────────────────────────── */
+    .action-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .btn-clear {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: .8rem;
+      color: var(--text3);
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+
+    .btn-clear:hover { border-color: var(--error); color: var(--error); }
+
+    /* ── Skeleton loader ─────────────────────────────────── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg) 25%, var(--border) 50%, var(--bg) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-card {
+      height: 90px;
+      border-radius: var(--radius);
+    }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 600px) {
+      main { padding: 24px 16px 60px; }
+      .images-grid { grid-template-columns: 1fr 1fr; }
+      .title-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <div class="logo-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </div>
+      <span class="logo-name">AI Render Studio</span>
+    </a>
+    <nav>
+      <a href="/" class="nav-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Generate
+      </a>
+      <a href="/queue" class="nav-link active">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/>
+          <line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        Queue
+      </a>
+      <a href="/" class="btn-new">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        New Render
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Main ───────────────────────────────────────────────── -->
+<main>
+  <div class="title-row">
+    <div>
+      <h1 class="page-title">Queue &amp; History</h1>
+      <p class="page-sub">All render jobs from this browser session.</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>
+        <line x1="9" y1="21" x2="9" y2="9"/>
+      </svg>
+      <strong id="stat-total">0</strong> Total
+    </div>
+    <div class="stat-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <strong id="stat-queued" style="color:var(--warning)">0</strong> Queued
+    </div>
+    <div class="stat-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      <strong id="stat-processing" style="color:var(--accent)">0</strong> Processing
+    </div>
+    <div class="stat-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+      <strong id="stat-done" style="color:var(--success)">0</strong> Done
+    </div>
+  </div>
+
+  <!-- Poll indicator -->
+  <div class="poll-bar" id="poll-bar" style="display:none">
+    <div class="poll-dot" id="poll-dot"></div>
+    <span id="poll-msg">Polling for updates...</span>
+  </div>
+
+  <!-- Action row -->
+  <div class="action-row" id="action-row" style="display:none">
+    <button class="btn-clear" id="btn-clear-history">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+      </svg>
+      Clear History
+    </button>
+  </div>
+
+  <!-- Task list -->
+  <div class="tasks-list" id="tasks-list">
+    <!-- Loading skeletons -->
+    <div class="skeleton skeleton-card"></div>
+    <div class="skeleton skeleton-card"></div>
+  </div>
+
+  <!-- Empty state (hidden by default) -->
+  <div id="empty-state" style="display:none">
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+      </div>
+      <div class="empty-title">No renders yet</div>
+      <div class="empty-sub">Submit your first job on the Generate page.</div>
+      <a href="/" class="btn-start">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        Start Rendering
+      </a>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── Constants ────────────────────────────────────────────────
+  const STORAGE_KEY    = 'ai_render_tasks';
+  const POLL_MS        = 2500;
+  const MAX_TASK_AGE_H = 24;   // hide tasks older than this from localStorage
+
+  // ── State ────────────────────────────────────────────────────
+  let taskData  = {};   // task_id → API response object
+  let pollTimer = null;
+  let activePolling = true;
+
+  // ── localStorage helpers ─────────────────────────────────────
+  function getTaskIds() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    catch { return []; }
+  }
+
+  function saveTaskIds(ids) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+  }
+
+  function removeTaskId(id) {
+    const ids = getTaskIds().filter(i => i !== id);
+    saveTaskIds(ids);
+  }
+
+  // ── API ──────────────────────────────────────────────────────
+  async function fetchTask(taskId) {
+    const resp = await fetch(`/task/${taskId}`);
+    if (resp.status === 404) return null;
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return resp.json();
+  }
+
+  // ── Core poll loop ───────────────────────────────────────────
+  async function pollAll() {
+    const ids = getTaskIds();
+    if (!ids.length) return;
+
+    let anyActive = false;
+
+    for (const id of ids) {
+      const current = taskData[id];
+      // Skip if already in a terminal state
+      if (current && (current.status === 'done' || current.status === 'error')) continue;
+
+      anyActive = true;
+      try {
+        const data = await fetchTask(id);
+        if (data === null) {
+          // Not on server (server restart?) — mark locally
+          taskData[id] = {
+            ...(taskData[id] || {}),
+            task_id: id,
+            status: 'error',
+            error: 'Task not found on server (server may have restarted).',
+          };
+        } else {
+          taskData[id] = data;
+        }
+      } catch (err) {
+        taskData[id] = {
+          ...(taskData[id] || {}),
+          task_id: id,
+          status: 'error',
+          error: `Network error: ${err.message}`,
+        };
+      }
+    }
+
+    render();
+
+    // Stop polling if all jobs are terminal
+    const all = getTaskIds().map(id => taskData[id]).filter(Boolean);
+    const allDone = all.every(t => t.status === 'done' || t.status === 'error');
+    setPollActive(!allDone && all.length > 0);
+  }
+
+  function setPollActive(on) {
+    clearInterval(pollTimer);
+    if (on) {
+      pollTimer = setInterval(pollAll, POLL_MS);
+      document.getElementById('poll-dot').classList.remove('idle');
+      document.getElementById('poll-msg').textContent = 'Live — polling every 2.5s';
+    } else {
+      document.getElementById('poll-dot').classList.add('idle');
+      document.getElementById('poll-msg').textContent = 'All jobs complete';
+    }
+  }
+
+  // ── Render ───────────────────────────────────────────────────
+  function render() {
+    const ids     = getTaskIds();
+    const list    = document.getElementById('tasks-list');
+    const empty   = document.getElementById('empty-state');
+    const pollBar = document.getElementById('poll-bar');
+    const actRow  = document.getElementById('action-row');
+
+    if (!ids.length) {
+      list.innerHTML = '';
+      empty.style.display  = 'block';
+      pollBar.style.display = 'none';
+      actRow.style.display  = 'none';
+      updateStats([]);
+      return;
+    }
+
+    empty.style.display  = 'none';
+    pollBar.style.display = 'flex';
+    actRow.style.display  = 'flex';
+
+    const tasks = ids.map(id => taskData[id] || { task_id: id, status: 'queued', _loading: true });
+    updateStats(tasks);
+
+    list.innerHTML = tasks.map(t => renderCard(t)).join('');
+
+    // Bind download buttons
+    list.querySelectorAll('.btn-download').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        const href = btn.dataset.href;
+        const name = btn.dataset.name;
+        triggerDownload(href, name);
+      });
+    });
+
+    // Bind remove buttons
+    list.querySelectorAll('.btn-remove-task').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        removeTaskId(id);
+        delete taskData[id];
+        render();
+      });
+    });
+  }
+
+  function renderCard(task) {
+    if (task._loading) {
+      return `<div class="skeleton skeleton-card" style="height:90px"></div>`;
+    }
+
+    const statusIcon = getStatusIcon(task.status);
+    const statusBadge = `<span class="badge badge-${task.status}">${formatStatus(task.status)}</span>`;
+    const versionBadge = `<span class="badge badge-${task.version}">${task.version?.toUpperCase() || 'V?'}</span>`;
+    const shortId = task.task_id ? task.task_id.substring(0, 8) : '—';
+    const createdAgo = task.created_at ? timeAgo(task.created_at) : '';
+    const lightingStyle = task.lighting_style || '—';
+    const userInput = task.user_input || '';
+
+    let queuePos = '';
+    if (task.queue_position) {
+      queuePos = `<div class="queue-pos">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Position #${task.queue_position}
+      </div>`;
+    }
+
+    const imagesHtml = (task.images && task.images.length)
+      ? renderImages(task) : '';
+
+    const errorHtml = (task.status === 'error' && task.error)
+      ? `<div class="task-error">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>${escHtml(task.error)}</span>
+        </div>` : '';
+
+    const detailParts = [
+      lightingStyle,
+      userInput ? `"${truncate(userInput, 50)}"` : null,
+    ].filter(Boolean);
+
+    return `
+    <div class="task-card status-${task.status}" data-id="${task.task_id}">
+      <div class="task-header">
+        <div class="task-status-icon">${statusIcon}</div>
+        <div class="task-meta">
+          <div class="task-id-row">
+            <span class="task-id">${shortId}...</span>
+            ${versionBadge}
+            ${statusBadge}
+          </div>
+          <div class="task-details">
+            ${detailParts.map(p => `<span>${escHtml(p)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="task-right">
+          <div class="task-time">${createdAgo}</div>
+          ${queuePos}
+          <button class="btn-remove-task" data-id="${task.task_id}"
+            style="background:none;border:none;cursor:pointer;color:var(--text4);padding:2px;
+              display:flex;align-items:center;margin-top:2px;border-radius:4px;transition:color .15s"
+            title="Remove from history"
+            onmouseover="this.style.color='var(--error)'"
+            onmouseout="this.style.color='var(--text4)'">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      ${errorHtml}
+      ${imagesHtml}
+    </div>`;
+  }
+
+  function renderImages(task) {
+    const imgs = task.images.map(img => {
+      const url = buildImageUrl(task.version, img);
+      return `
+      <div class="image-item">
+        <img src="${url}" alt="Render output" loading="lazy"
+          onerror="this.style.opacity='.3';this.alt='Image unavailable'" />
+        <div class="image-overlay">
+          <a class="btn-download" href="#" data-href="${url}" data-name="${img.filename}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download
+          </a>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `
+    <div class="task-images">
+      <div class="images-label">Output Images</div>
+      <div class="images-grid">${imgs}</div>
+    </div>`;
+  }
+
+  function buildImageUrl(version, img) {
+    let url = `/view/${version}/${encodeURIComponent(img.filename)}?type=${img.type || 'output'}`;
+    if (img.subfolder) url += `&subfolder=${encodeURIComponent(img.subfolder)}`;
+    return url;
+  }
+
+  // ── Stats ────────────────────────────────────────────────────
+  function updateStats(tasks) {
+    const counts = { total: tasks.length, queued: 0, processing: 0, done: 0 };
+    tasks.forEach(t => {
+      if (t.status === 'queued')      counts.queued++;
+      if (t.status === 'processing')  counts.processing++;
+      if (t.status === 'done')        counts.done++;
+    });
+    document.getElementById('stat-total').textContent      = counts.total;
+    document.getElementById('stat-queued').textContent     = counts.queued;
+    document.getElementById('stat-processing').textContent = counts.processing;
+    document.getElementById('stat-done').textContent       = counts.done;
+  }
+
+  // ── Status icons ─────────────────────────────────────────────
+  function getStatusIcon(status) {
+    const icons = {
+      queued: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      processing: `<div class="spin-ring"></div>`,
+      done: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+      error: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    };
+    return icons[status] || icons.queued;
+  }
+
+  function formatStatus(status) {
+    return { queued: 'Waiting', processing: 'Processing', done: 'Done', error: 'Error' }[status] || status;
+  }
+
+  // ── Download helper ──────────────────────────────────────────
+  function triggerDownload(url, filename) {
+    const a = document.createElement('a');
+    a.href     = url;
+    a.download = filename || 'render.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // ── Clear history ─────────────────────────────────────────────
+  document.getElementById('btn-clear-history').addEventListener('click', () => {
+    if (!confirm('Remove all completed/error jobs from history? Active jobs will not be affected.')) return;
+    const ids = getTaskIds();
+    const activeIds = ids.filter(id => {
+      const t = taskData[id];
+      return t && (t.status === 'queued' || t.status === 'processing');
+    });
+    saveTaskIds(activeIds);
+    taskData = Object.fromEntries(activeIds.map(id => [id, taskData[id]]));
+    render();
+  });
+
+  // ── Utilities ────────────────────────────────────────────────
+  function timeAgo(iso) {
+    const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (diff < 60)  return `${Math.floor(diff)}s ago`;
+    if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+    return `${Math.floor(diff/86400)}d ago`;
+  }
+
+  function truncate(str, len) {
+    return str.length > len ? str.slice(0, len) + '...' : str;
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ── Init ─────────────────────────────────────────────────────
+  async function init() {
+    const ids = getTaskIds();
+    if (!ids.length) {
+      document.getElementById('tasks-list').innerHTML = '';
+      document.getElementById('empty-state').style.display = 'block';
+      document.getElementById('poll-bar').style.display = 'none';
+      updateStats([]);
+      return;
+    }
+
+    // Initial fetch for all tasks
+    await pollAll();
+
+    // Start polling loop only if there are active tasks
+    const hasActive = ids.some(id => {
+      const t = taskData[id];
+      return !t || t.status === 'queued' || t.status === 'processing';
+    });
+
+    if (hasActive) {
+      setPollActive(true);
+    } else {
+      setPollActive(false);
+      document.getElementById('poll-bar').style.display = 'flex';
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
