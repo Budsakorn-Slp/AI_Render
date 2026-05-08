@@ -1,1200 +1,1080 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Render Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    /* ── Reset & Base ───────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --white:   #ffffff;
-      --bg:      #f9fafb;
-      --surface: #ffffff;
-      --border:  #e5e7eb;
-      --border2: #d1d5db;
-      --text1:   #111827;
-      --text2:   #374151;
-      --text3:   #6b7280;
-      --text4:   #9ca3af;
-      --accent:  #2563eb;
-      --accent-h:#1d4ed8;
-      --accent-l:#eff6ff;
-      --accent-b:#bfdbfe;
-      --success: #059669;
-      --error:   #dc2626;
-      --error-l: #fef2f2;
-      --radius:  10px;
-      --shadow:  0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
-      --shadow2: 0 4px 12px rgba(0,0,0,.08);
+      --bg:          #f0f2f5;
+      --bg2:         #ffffff;
+      --surface:     #f8f9fb;
+      --surface2:    #f0f2f5;
+      --surface3:    #e8eaed;
+      --border:      #e5e7eb;
+      --border2:     #d1d5db;
+      --text1:       #111827;
+      --text2:       #374151;
+      --text3:       #6b7280;
+      --text4:       #9ca3af;
+      --accent:      #4f46e5;
+      --accent-h:    #4338ca;
+      --accent-l:    #eef2ff;
+      --accent-b:    #c7d2fe;
+      --accent-glow: rgba(79,70,229,.14);
+      --green:       #16a34a;
+      --green-l:     #f0fdf4;
+      --amber:       #d97706;
+      --red:         #dc2626;
+      --radius-sm:   6px;
+      --radius:      10px;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+      --shadow:      0 4px 12px rgba(0,0,0,.07);
+      --shadow-lg:   0 12px 32px rgba(0,0,0,.12);
+      --header-h:    54px;
+      --prompt-h:    68px;
+      --left-w:      430px;
+      --font:        'Sarabun', sans-serif;
+      --mono:        'DM Mono', monospace;
     }
 
-    html { font-size: 15px; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text1);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    /* ── Header ─────────────────────────────────────────── */
-    header {
-      background: var(--white);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .header-inner {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 0 24px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      text-decoration: none;
-      color: var(--text1);
-    }
-
-    .logo-icon {
-      width: 30px;
-      height: 30px;
-      background: var(--text1);
-      border-radius: 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .logo-icon svg { color: white; }
-
-    .logo-name {
-      font-size: .9rem;
-      font-weight: 600;
-      letter-spacing: -.01em;
-    }
-
-    nav { display: flex; align-items: center; gap: 6px; }
-
-    .nav-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: .83rem;
-      font-weight: 500;
-      color: var(--text3);
-      text-decoration: none;
-      transition: background .15s, color .15s;
-    }
-
-    .nav-link:hover { background: var(--bg); color: var(--text1); }
-    .nav-link.active { background: var(--accent-l); color: var(--accent); }
-
-    /* ── Main ───────────────────────────────────────────── */
-    main {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 40px 24px 80px;
-    }
-
-    .page-title {
-      font-size: 1.55rem;
-      font-weight: 700;
-      letter-spacing: -.025em;
-      margin-bottom: 4px;
-    }
-
-    .page-sub {
-      font-size: .88rem;
-      color: var(--text3);
-      margin-bottom: 32px;
-    }
-
-    /* ── Cards ──────────────────────────────────────────── */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-label {
-      font-size: .72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .07em;
-      color: var(--text4);
-      margin-bottom: 14px;
-    }
-
-    /* ── Upload Zone ─────────────────────────────────────── */
-    .upload-zone {
-      border: 1.5px dashed var(--border2);
-      border-radius: 8px;
-      padding: 36px 24px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color .2s, background .2s;
-      position: relative;
-    }
-
-    .upload-zone:hover, .upload-zone.drag-over {
-      border-color: var(--accent);
-      background: var(--accent-l);
-    }
-
-    .upload-zone input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-      width: 100%;
+    html, body {
       height: 100%;
-    }
-
-    .upload-icon {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 12px;
-      color: var(--text4);
-    }
-
-    .upload-title {
-      font-size: .95rem;
-      font-weight: 600;
-      color: var(--text2);
-      margin-bottom: 4px;
-    }
-
-    .upload-hint {
-      font-size: .8rem;
-      color: var(--text4);
-    }
-
-    /* Image preview */
-    .preview-wrap {
-      display: none;
-      position: relative;
-      border-radius: 8px;
-      overflow: hidden;
+      font-family: var(--font);
       background: var(--bg);
-    }
-
-    .preview-wrap img {
-      width: 100%;
-      max-height: 280px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .preview-clear {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: rgba(0,0,0,.55);
-      color: white;
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background .15s;
-    }
-
-    .preview-clear:hover { background: rgba(0,0,0,.75); }
-
-    /* ── Version Toggle ──────────────────────────────────── */
-    .version-toggle {
-      display: inline-flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .version-btn {
-      padding: 7px 22px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      font-size: .88rem;
-      font-weight: 600;
-      color: var(--text3);
-      cursor: pointer;
-      transition: background .15s, color .15s, box-shadow .15s;
-      letter-spacing: .01em;
-    }
-
-    .version-btn.active {
-      background: var(--white);
       color: var(--text1);
-      box-shadow: var(--shadow);
-    }
-
-    .version-desc {
-      font-size: .8rem;
-      color: var(--text4);
-      margin-top: 10px;
-    }
-
-    /* ── Lighting Styles ─────────────────────────────────── */
-    .style-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 8px;
-    }
-
-    .style-pill {
-      padding: 9px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      background: var(--white);
-      font-size: .83rem;
-      font-weight: 500;
-      color: var(--text2);
-      cursor: pointer;
-      text-align: center;
-      transition: border-color .15s, background .15s, color .15s;
-      user-select: none;
-    }
-
-    .style-pill:hover {
-      border-color: var(--border2);
-      background: var(--bg);
-    }
-
-    .style-pill.active {
-      border-color: var(--accent);
-      background: var(--accent-l);
-      color: var(--accent);
-    }
-
-    /* ── Textarea ────────────────────────────────────────── */
-    textarea {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      background: var(--white);
-      font-family: inherit;
-      font-size: .88rem;
-      color: var(--text1);
-      resize: vertical;
-      min-height: 88px;
-      outline: none;
-      transition: border-color .15s;
+      font-size: 14px;
       line-height: 1.55;
+      overflow: hidden;
     }
 
-    textarea::placeholder { color: var(--text4); }
-    textarea:focus { border-color: var(--accent); }
+    .app { display: flex; flex-direction: column; height: 100vh; }
 
-    .char-count {
-      font-size: .75rem;
-      color: var(--text4);
-      text-align: right;
-      margin-top: 6px;
+    /* ── Header ──────────────────────────────────────────── */
+    header {
+      height: var(--header-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0; z-index: 100;
+      box-shadow: var(--shadow-sm);
     }
 
-    /* ── Submit ──────────────────────────────────────────── */
-    .submit-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-top: 8px;
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text1); }
+    .logo-mark {
+      width: 30px; height: 30px; background: #000;; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px var(--accent-glow);
     }
+    .logo-mark svg { color: #fff; }
+    .logo-name { font-size: .92rem; font-weight: 700; letter-spacing: -.01em; }
+    .logo-badge {
+      font-size: .67rem; font-weight: 600; padding: 2px 8px;
+      background: var(--accent-l); color: var(--accent); border-radius: 99px;
+    }
+
+    nav { display: flex; align-items: center; gap: 3px; }
+    .nav-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: var(--radius-sm);
+      font-size: .82rem; font-weight: 500; color: var(--text3);
+      text-decoration: none; transition: background .15s, color .15s;
+    }
+    .nav-link:hover { background: var(--surface2); color: var(--text1); }
+    .nav-link.active { background: var(--accent-l); color: #000; font-weight: 600; }
+
+    /* ── Prompt Bar ──────────────────────────────────────── */
+    .prompt-bar {
+      height: var(--prompt-h);
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 20px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .prompt-wrap { flex: 1; position: relative; display: flex; align-items: center; }
+    .prompt-icon { position: absolute; left: 14px; color: var(--text4); pointer-events: none; flex-shrink: 0; }
+
+    #user_input {
+      width: 100%; height: 44px;
+      background: var(--surface); border: 1.5px solid var(--border2);
+      border-radius: var(--radius); padding: 0 16px 0 42px;
+      font: inherit; font-size: .9rem; color: var(--text1); outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    #user_input::placeholder { color: var(--text4); }
+    #user_input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
 
     .btn-generate {
-      flex: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 28px;
-      background: var(--text1);
-      color: var(--white);
-      border: none;
-      border-radius: 9px;
-      font-size: .95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background .15s, transform .1s;
-      letter-spacing: -.01em;
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 44px; padding: 0 24px;
+      background: #000; color: #fff; border: none;
+      border-radius: var(--radius); font: inherit; font-size: .9rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: background .15s, transform .1s, box-shadow .15s;
+      box-shadow: 0 2px 8px var(--accent-glow);
     }
-
-    .btn-generate:hover { background: #1f2937; }
-    .btn-generate:active { transform: scale(.99); }
-    .btn-generate:disabled {
-      background: var(--border2);
-      cursor: not-allowed;
-      transform: none;
+    .btn-generate:hover { background: var(--accent-h); box-shadow: 0 4px 16px var(--accent-glow); }
+    .btn-generate:active { transform: scale(.98); }
+    .btn-generate:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-generate .spin {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+      border-radius: 50%; animation: spin .7s linear infinite; display: none;
     }
-
-    .btn-generate .spinner {
-      display: none;
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(255,255,255,.3);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin .7s linear infinite;
-    }
-
-    .btn-generate.loading .spinner { display: block; }
-    .btn-generate.loading .btn-icon { display: none; }
-
+    .btn-generate.loading .spin { display: block; }
+    .btn-generate.loading .btn-label { display: none; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* ── Workspace ────────────────────────────────────────── */
+    .workspace { display: flex; flex: 1; min-height: 0; }
+
+    /* ── Left Panel ───────────────────────────────────────── */
+    .left-panel {
+      width: var(--left-w); flex-shrink: 0;
+      background: var(--bg2); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .left-panel::-webkit-scrollbar { width: 4px; }
+    .left-panel::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+    .panel-section { padding: 18px 20px; border-bottom: 1px solid var(--border); }
+
+    .section-label {
+      display: flex; align-items: center; gap: 6px;
+      font-size: .875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--text3); margin-bottom: 13px;
+    }
+    .section-label svg { color: var(--text4); flex-shrink: 0; }
+
+    /* ── Upload ──────────────────────────────────────────── */
+    .upload-zone {
+      border: 1.5px dashed var(--border2); border-radius: var(--radius);
+      padding: 18px 16px; text-align: center; cursor: pointer;
+      transition: border-color .2s, background .2s; position: relative;
+      background: var(--surface);
+    }
+    .upload-zone:hover, .upload-zone.drag-over { border-color: var(--accent); background: var(--accent-l); }
+    .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-icon {
+      width: 42px; height: 42px; margin: 0 auto 10px;
+      background: var(--surface2); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; color: var(--text3);
+    }
+    .upload-title { font-size: .9rem; font-weight: 600; color: var(--text1); margin-bottom: 4px; }
+    .upload-sub { font-size: .76rem; color: var(--text3); }
+
+    .upload-preview { margin-top: 10px; border-radius: var(--radius-sm); overflow: hidden; position: relative; display: none; }
+    .upload-preview img { width: 100%; max-height: 150px; object-fit: cover; display: block; border-radius: var(--radius-sm); }
+    .upload-preview-clear {
+      position: absolute; top: 6px; right: 6px;
+      background: rgba(0,0,0,.45); border: none; border-radius: 4px;
+      color: #fff; width: 22px; height: 22px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+    }
+
+    /* ── Version toggle ──────────────────────────────────── */
+    .version-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .version-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 13px 10px; background: var(--surface);
+      border: 1.5px solid var(--border2); border-radius: var(--radius);
+      cursor: pointer; transition: all .15s; font: inherit;
+    }
+    .version-btn:hover { background: var(--surface2); }
+    .version-btn.active { border-color: var(--accent); background: var(--accent-l); }
+    .version-tag { font-size: 1.15rem; font-weight: 800; font-family: var(--mono); color: var(--text3); }
+    .version-btn.active .version-tag { color: var(--accent); }
+    .version-sub { font-size: 0.875rem; font-weight: 600; color: var(--text3); }
+    .version-desc { font-size: 0.875rem; color: var(--text4); text-align: center; }
+
+    /* ── Style cards (V2) ────────────────────────────────── */
+    .style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .style-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; min-height: 58px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); cursor: pointer;
+      transition: all .15s; user-select: none;
+    }
+    .style-card input { display: none; }
+    .style-card:hover { border-color: var(--accent-b); background: var(--surface2); }
+    .style-card:has(input:checked) { border-color: var(--accent); background: var(--accent-l); }
+    .style-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .style-texts { min-width: 0; }
+    .style-name { font-size: 0.875rem; font-weight: 600; color: var(--text2); display: block; }
+    .style-th   { font-size: 0.8rem; color: var(--text3); display: block; line-height: 1.3; }
+    .style-card:has(input:checked) .style-name { color: var(--accent); }
+
+    /* ── Ceiling feature chips ───────────────────────────── */
+    .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .feat-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 11px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); cursor: pointer;
+      transition: all .15s; user-select: none;
+    }
+    .feat-chip input { display: none; }
+    .feat-chip:hover { border-color: var(--accent-b); }
+    .feat-chip:has(input:checked) { border-color: var(--accent); background: var(--accent-l); }
+    .feat-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .feat-texts { min-width: 0; }
+    .feat-name { font-size: .875rem; font-weight: 600; color: var(--text2); display: block; }
+    .feat-th   { font-size: .8rem; color: var(--text3); display: block; }
+    .feat-chip:has(input:checked) .feat-name { color: var(--accent); }
+
+    /* ── Lighting grid (V3) ──────────────────────────────── */
+    .lighting-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .light-card {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 12px 6px 10px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); cursor: pointer; text-align: center;
+      transition: all .15s; user-select: none;
+    }
+    .light-card input { display: none; }
+    .light-card:hover { border-color: var(--accent-b); background: var(--surface2); }
+    .light-card:has(input:checked) { border-color: var(--accent); background: var(--accent-l); }
+    .light-emoji { font-size: 1.7rem; line-height: 1; }
+    .light-en { font-size: .74rem; font-weight: 600; color: var(--text2); margin-top: 2px; }
+    .light-th { font-size: .67rem; color: var(--text3); line-height: 1.3; }
+    .light-card:has(input:checked) .light-en,
+    .light-card:has(input:checked) .light-th { color: var(--accent); }
+
+    /* ── Option rows (V3 enh/guid/qual) ─────────────────── */
+    .option-group { display: flex; flex-direction: column; gap: 6px; }
+    .option-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 13px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); cursor: pointer; transition: all .15s; user-select: none;
+    }
+    .option-row input { display: none; }
+    .option-row:hover { border-color: var(--accent-b); }
+    .option-row:has(input:checked) { border-color: var(--accent); background: var(--accent-l); }
+    .opt-dot {
+      width: 15px; height: 15px; border: 1.5px solid var(--border2);
+      border-radius: 50%; flex-shrink: 0; position: relative; transition: border-color .15s;
+    }
+    .opt-dot::after {
+      content: ''; position: absolute; inset: 2.5px;
+      border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity .15s;
+    }
+    .option-row:has(input:checked) .opt-dot { border-color: var(--accent); }
+    .option-row:has(input:checked) .opt-dot::after { opacity: 1; }
+    .opt-body { flex: 1; min-width: 0; }
+    .opt-label { font-size: .82rem; font-weight: 600; color: var(--text2); display: block; }
+    .opt-desc  { font-size: .72rem; color: var(--text3); display: block; }
+    .option-row:has(input:checked) .opt-label { color: var(--accent); }
+
+    /* ── Prompt preview ──────────────────────────────────── */
+    .prompt-preview-box {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px;
+      font-size: .875rem; color: var(--text3); font-family: var(--mono);
+      line-height: 1.65; max-height: 88px; overflow-y: auto;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .prompt-preview-box::-webkit-scrollbar { width: 3px; }
+    .prompt-preview-box::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+    /* ── Right panel ─────────────────────────────────────── */
+    .right-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+
+    .preview-area {
+      flex: 1; min-height: 0; display: flex;
+      align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+
+    .preview-empty {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 14px; color: var(--text4);
+      text-align: center; padding: 40px;
+    }
+    .preview-empty-icon {
+      width: 96px; height: 96px; border: 1.5px dashed var(--border2);
+      border-radius: 24px; display: flex; align-items: center; justify-content: center; color: var(--border2);
+    }
+    .preview-empty-title { font-size: 1rem; font-weight: 600; color: var(--text3); }
+    .preview-empty-sub { font-size: .82rem; color: var(--text4); max-width: 280px; }
+
+    .preview-img-wrap {
+      position: relative; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center; padding: 28px;
+    }
+    .preview-img-wrap img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+      border-radius: var(--radius); box-shadow: var(--shadow-lg);
+    }
+
+    .preview-loading {
+      position: absolute; inset: 0; background: rgba(240,242,245,.92);
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px; z-index: 10;
+    }
+    .preview-loading.visible { display: flex; }
+    .loading-ring {
+      width: 52px; height: 52px; border: 3px solid var(--border2);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin .9s linear infinite;
+    }
+    .loading-text { font-size: .95rem; font-weight: 600; color: var(--text1); }
+    .loading-step { font-size: .8rem; color: var(--text3); }
+
+    /* ── Results strip ───────────────────────────────────── */
+    .results-strip { height: 0; overflow: hidden; border-top: 1px solid var(--border); background: var(--bg2); transition: height .3s ease; }
+    .results-strip.has-results { height: 176px; }
+    .results-inner {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 20px; height: 100%; overflow-x: auto;
+    }
+    .results-inner::-webkit-scrollbar { height: 4px; }
+    .results-inner::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+    .result-thumb {
+      flex-shrink: 0; width: 132px; height: 132px;
+      border-radius: var(--radius); overflow: hidden; cursor: pointer;
+      border: 2.5px solid transparent; transition: border-color .15s, transform .15s;
+      position: relative; background: var(--surface2);
+    }
+    .result-thumb:hover { transform: scale(1.03); border-color: var(--accent); }
+    .result-thumb.active { border-color: var(--accent); }
+    .result-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .result-dl {
+      position: absolute; inset: 0; background: rgba(0,0,0,0);
+      display: flex; align-items: flex-end; justify-content: flex-end;
+      padding: 7px; transition: background .2s;
+    }
+    .result-thumb:hover .result-dl { background: rgba(0,0,0,.3); }
+    .result-dl-btn {
+      width: 28px; height: 28px; background: rgba(255,255,255,.93);
+      border: none; border-radius: 6px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; color: #111;
+      opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s;
+    }
+    .result-thumb:hover .result-dl-btn { opacity: 1; transform: translateY(0); }
+
+    /* ── Status bar ──────────────────────────────────────── */
+    .status-bar {
+      height: 30px; display: flex; align-items: center;
+      padding: 0 20px; border-top: 1px solid var(--border);
+      background: var(--bg2); font-size: .72rem; color: var(--text3); gap: 10px;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); flex-shrink: 0; }
+    .status-dot.active { background: var(--green); animation: pulse-dot 2s infinite; }
+    .status-dot.processing { background: var(--accent); animation: pulse-dot 1s infinite; }
+    .status-dot.error { background: var(--red); }
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.35} }
+
     /* ── Toast ───────────────────────────────────────────── */
-    #toast-container {
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      z-index: 999;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
     .toast {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 13px 16px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: var(--shadow2);
-      min-width: 280px;
-      max-width: 360px;
-      animation: slide-up .2s ease;
+      position: fixed; bottom: 24px; right: 24px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 18px; background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-lg);
+      font-size: .84rem; z-index: 999;
+      transform: translateY(8px); opacity: 0; transition: all .25s ease; pointer-events: none;
     }
-
-    .toast.error { border-color: var(--error); }
-    .toast.success { border-color: var(--success); }
-
-    @keyframes slide-up {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .toast-icon { flex-shrink: 0; margin-top: 1px; }
-    .toast-body { flex: 1; }
-
-    .toast-title {
-      font-size: .85rem;
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .toast-msg {
-      font-size: .8rem;
-      color: var(--text3);
-      line-height: 1.4;
-    }
-
-    .toast-close {
-      flex-shrink: 0;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text4);
-      padding: 0;
-      line-height: 1;
-    }
-
-    /* ── V3 Lighting Cards ───────────────────────────────── */
-    .lighting-card-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .lighting-card {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: var(--white);
-      padding: 14px 12px 12px;
-      cursor: pointer;
-      text-align: center;
-      transition: border-color .15s, background .15s, box-shadow .15s;
-      user-select: none;
-      position: relative;
-    }
-
-    .lighting-card:hover {
-      border-color: var(--border2);
-      background: var(--bg);
-    }
-
-    .lighting-card.active {
-      border-color: var(--accent);
-      background: var(--accent-l);
-      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
-    }
-
-    .lighting-card-icon {
-      font-size: 1.7rem;
-      margin-bottom: 7px;
-      line-height: 1;
-      display: block;
-    }
-
-    .lighting-card-name {
-      font-size: .78rem;
-      font-weight: 600;
-      color: var(--text2);
-      line-height: 1.3;
-    }
-
-    .lighting-card.active .lighting-card-name {
-      color: var(--accent);
-    }
-
-    .lighting-card-sub {
-      font-size: .72rem;
-      color: var(--text4);
-      margin-top: 3px;
-    }
-
-    .lighting-card.active .lighting-card-sub {
-      color: #60a5fa;
-    }
-
-    .lighting-card-check {
-      position: absolute;
-      top: 7px;
-      right: 7px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .lighting-card.active .lighting-card-check {
-      display: flex;
-    }
-
-    /* V3-specific lighting section (hidden for V2) */
-    #v3-lighting-card {
-      display: none;
-    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: #86efac; }
+    .toast.error   { border-color: #fca5a5; }
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .toast.success .toast-dot { background: var(--green); }
+    .toast.error   .toast-dot { background: var(--red); }
 
     /* ── Responsive ──────────────────────────────────────── */
-    @media (max-width: 520px) {
-      .style-grid { grid-template-columns: 1fr 1fr; }
-      .lighting-card-grid { grid-template-columns: 1fr; }
-      main { padding: 24px 16px 60px; }
-    }
-
-    /* ── Prompt Preview System (BUG FIX) ─────────────────── */
-
-    /* Read-only base prompt display */
-    .prompt-base-display {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: .8rem;
-      color: var(--text3);
-      line-height: 1.65;
-      max-height: 72px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-family: inherit;
-      cursor: default;
-      /* subtle scrollbar */
-      scrollbar-width: thin;
-      scrollbar-color: var(--border2) transparent;
-    }
-
-    .prompt-section-gap { margin-top: 18px; }
-
-    /* Separator between base and additional */
-    .prompt-divider {
-      border: none;
-      border-top: 1px dashed var(--border2);
-      margin: 18px 0 16px;
-    }
-
-    /* Live preview box */
-    .prompt-preview-wrap {
-      margin-top: 14px;
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-    }
-
-    .prompt-preview-header {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: .7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .08em;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .prompt-preview-header svg { flex-shrink: 0; }
-
-    .prompt-preview-box {
-      background: var(--accent-l);
-      border: 1px solid var(--accent-b);
-      border-radius: 8px;
-      padding: 11px 14px;
-      font-size: .8rem;
-      color: var(--text2);
-      line-height: 1.65;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 200px;
-      overflow-y: auto;
-      font-family: inherit;
-      scrollbar-width: thin;
-      scrollbar-color: var(--accent-b) transparent;
-    }
-
-    /* Highlight the "Additional details:" line in preview */
-    .preview-additional {
-      color: var(--accent);
-      font-weight: 500;
+    @media (max-width: 860px) { :root { --left-w: 360px; } }
+    @media (max-width: 700px) {
+      html, body { overflow: auto; }
+      .app { height: auto; min-height: 100vh; }
+      .workspace { flex-direction: column; }
+      .left-panel { width: 100%; }
+      .right-panel { min-height: 60vh; }
     }
   </style>
 </head>
 <body>
+<div class="app">
 
 <!-- ── Header ─────────────────────────────────────────────── -->
 <header>
-  <div class="header-inner">
-    <a href="/" class="logo">
-      <div class="logo-icon">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-        </svg>
-      </div>
-      <span class="logo-name">AI Render Studio</span>
-    </a>
-    <nav>
-      <a href="/" class="nav-link active">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-        </svg>
-        Generate
-      </a>
-      <a href="/queue" class="nav-link" id="queue-link">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
-          <line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/>
-          <line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
-        </svg>
-        Queue
-      </a>
-    </nav>
-  </div>
-</header>
-
-<!-- ── Main ───────────────────────────────────────────────── -->
-<main>
-  <h1 class="page-title">New Render</h1>
-  <p class="page-sub">Upload an image and configure your render settings below.</p>
-
-  <!-- Upload -->
-  <div class="card">
-    <div class="card-label">Source Image</div>
-
-    <div class="upload-zone" id="upload-zone">
-      <input type="file" id="file-input" accept="image/*" />
-      <div class="upload-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
-          <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
-        </svg>
-      </div>
-      <div class="upload-title">Drop image here or click to browse</div>
-      <div class="upload-hint">PNG, JPG, WEBP up to 20 MB</div>
-    </div>
-
-    <div class="preview-wrap" id="preview-wrap">
-      <img id="preview-img" src="" alt="Preview" />
-      <button class="preview-clear" id="preview-clear" title="Remove image">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- Model Version -->
-  <div class="card">
-    <div class="card-label">Model Version</div>
-    <div class="version-toggle">
-      <button class="version-btn active" data-version="v2" id="btn-v2">V2</button>
-      <button class="version-btn" data-version="v3" id="btn-v3">V3</button>
-    </div>
-    <p class="version-desc" id="version-desc">Server: 192.168.30.121:8188</p>
-  </div>
-
-  <!-- H: V3 Reference Image (hidden for V2, shown for V3) -->
-  <div class="card" id="ref-image-card" style="display:none">
-    <div class="card-label">
-      Reference Image
-      <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text4);margin-left:4px">(optional)</span>
-    </div>
-    <p style="font-size:.8rem;color:var(--text3);margin-bottom:12px">
-      Upload a second image to guide material, color, or lighting style. If omitted, the main image is used.
-    </p>
-
-    <div class="upload-zone" id="ref-upload-zone" style="padding:20px 16px">
-      <input type="file" id="ref-file-input" accept="image/*" />
-      <div class="upload-icon" style="width:32px;height:32px;margin-bottom:8px">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
-          <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
-        </svg>
-      </div>
-      <div class="upload-title" style="font-size:.85rem">Drop reference image or click to browse</div>
-      <div class="upload-hint">PNG, JPG, WEBP</div>
-    </div>
-
-    <div class="preview-wrap" id="ref-preview-wrap" style="display:none;max-height:160px">
-      <img id="ref-preview-img" src="" alt="Reference preview" style="max-height:160px" />
-      <button class="preview-clear" id="ref-preview-clear" title="Remove reference image">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- Lighting Style (V2) -->
-  <div class="card" id="v2-lighting-card">
-    <div class="card-label">Lighting Style</div>
-    <div class="style-grid" id="style-grid">
-      {% for style in lighting_styles %}
-      <div class="style-pill {% if loop.first %}active{% endif %}"
-           data-style="{{ style }}">{{ style }}</div>
-      {% endfor %}
-    </div>
-  </div>
-
-  <!-- Lighting Style (V3) -->
-  <div class="card" id="v3-lighting-card">
-    <div class="card-label">
-      Lighting Style
-      <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text4);margin-left:4px">(คลิกเลือก — คลิกซ้ำเพื่อยกเลิก)</span>
-    </div>
-    <div class="lighting-card-grid">
-
-      <!-- Morning Light -->
-      <div class="lighting-card" data-v3style="morning" id="lc-morning">
-        <div class="lighting-card-check">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-        </div>
-        <span class="lighting-card-icon">🌅</span>
-        <div class="lighting-card-name">แสงแดดยามเช้า</div>
-        <div class="lighting-card-sub">Morning Light</div>
-      </div>
-
-      <!-- Noon Light -->
-      <div class="lighting-card" data-v3style="noon" id="lc-noon">
-        <div class="lighting-card-check">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-        </div>
-        <span class="lighting-card-icon">☀️</span>
-        <div class="lighting-card-name">แสงแดดกลางวัน</div>
-        <div class="lighting-card-sub">Noon Light</div>
-      </div>
-
-      <!-- Afternoon Light -->
-      <div class="lighting-card" data-v3style="afternoon" id="lc-afternoon">
-        <div class="lighting-card-check">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-        </div>
-        <span class="lighting-card-icon">🌇</span>
-        <div class="lighting-card-name">แสงแดดยามบ่าย</div>
-        <div class="lighting-card-sub">Afternoon Light</div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ── PROMPT SYSTEM (BUG FIX) ──────────────────────────── -->
-  <div class="card">
-
-    <!-- 1. Base Prompt (read-only display) -->
-    <div class="card-label">
-      Prompt หลัก
-      <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text4);margin-left:4px">(Base Prompt)</span>
-    </div>
-    <div class="prompt-base-display" id="prompt-base-display">
-      <!-- Filled by JS on load and on version switch -->
-    </div>
-
-    <hr class="prompt-divider" />
-
-    <!-- 2. Additional Details textarea (field name unchanged — backend reads user_input) -->
-    <div class="card-label prompt-section-gap" style="margin-top:0">
-      รายละเอียดเพิ่มเติม
-      <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text4);margin-left:4px">(Additional Details — optional)</span>
-    </div>
-    <textarea
-      id="user-input"
-      name="user_input"
-      placeholder="ระบุรายละเอียดเพิ่มเติม — วัสดุ, บรรยากาศ, สไตล์, องค์ประกอบเฉพาะ..."
-      maxlength="500"
-    ></textarea>
-    <div class="char-count"><span id="char-count">0</span> / 500</div>
-
-    <!-- 3. Live Prompt Preview (BUG FIX: shows FINAL = BASE + ADDITIONAL) -->
-    <div class="prompt-preview-wrap">
-      <div class="prompt-preview-header">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-          <circle cx="12" cy="12" r="3"/>
-        </svg>
-        Prompt Preview — Final prompt ที่ส่งไป backend
-      </div>
-      <div class="prompt-preview-box" id="prompt-preview-box">
-        <!-- Updated live by buildPrompt() -->
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Submit -->
-  <div class="submit-row">
-    <button class="btn-generate" id="btn-generate" disabled>
-      <span class="spinner"></span>
-      <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <a href="/" class="logo">
+    <div class="logo-mark">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
       </svg>
-      Generate Render
-    </button>
-  </div>
-</main>
-
-<!-- ── Toast Container ─────────────────────────────────────── -->
-<div id="toast-container"></div>
-
-<script>
-  // ═══════════════════════════════════════════════════════════
-  // BUG FIX: Base prompts — injected from Flask/Jinja at render time.
-  // These mirror build_prompt() in app.py and are used ONLY for
-  // client-side preview. The backend always rebuilds the final prompt
-  // from (lighting_style + user_input). Do NOT send these to the backend.
-  // ═══════════════════════════════════════════════════════════
-  const BASE_PROMPT_V2 = {{ base_prompt_v2 | tojson }};
-  const BASE_PROMPT_V3 = {{ base_prompt_v3 | tojson }};
-
-  // V3 Main base prompt (override for preview purposes)
-  const BASE_PROMPT_V3_MAIN = `Ultra photorealistic interior render, preserve 100% original layout, composition, furniture placement, object positions, proportions, colors, materials, decorations exactly as the reference image, no changes allowed, no object movement, no redesign
-
-Enhance realism with physically accurate lighting, global illumination, ray tracing, soft shadows, ambient occlusion, high dynamic range, realistic reflections, detailed textures, natural color grading
-
-Improve floor material realism, subtle reflection, correct roughness, micro surface detail
-
-Maintain original camera angle, focal length, perspective
-
-8K, ultra detailed, cinematic quality, sharp focus`;
-
-  // V3 Lighting style append strings
-  const V3_LIGHTING_MAP = {
-    morning:   `Add soft warm morning sunlight, low angle sunlight entering from window, golden tone, long soft shadows, gentle light rays, slightly cool ambient balance, calm atmosphere`,
-    noon:      `Bright neutral daylight, sunlight from high angle, balanced white light, minimal shadow softness, clean and crisp illumination, natural exposure, realistic indoor brightness`,
-    afternoon: `Warm afternoon sunlight, medium angle sun, slightly stronger contrast, warmer tone, defined shadows, cozy and natural lighting`,
-  };
-
-  // ── State ───────────────────────────────────────────────────
-  let selectedFile    = null;
-  let selectedRefFile = null;   // H: V3 reference image
-  let selectedVersion = 'v2';
-  let selectedStyle   = document.querySelector('.style-pill.active')?.dataset.style || '';
-  let selectedV3Style = null;   // V3 lighting — null = none selected (toggle off)
-  const STORAGE_KEY   = 'ai_render_tasks';
-
-  const VERSION_META = {
-    v2: 'Stable Diffusion — Server: 192.168.30.121:8188',
-    v3: 'Flux Image Editing — Server: 192.168.30.122:8188',
-  };
-
-  // ═══════════════════════════════════════════════════════════
-  // BUG FIX: buildPrompt()
-  // Constructs the FINAL prompt exactly as build_prompt() does in app.py.
-  // Formula: BASE_PROMPT + "\nLighting style: X" + "\nAdditional details: Y"
-  // ═══════════════════════════════════════════════════════════
-  function buildPrompt() {
-    const details = document.getElementById('user-input').value.trim();
-
-    if (selectedVersion === 'v3') {
-      // V3: main base prompt + optional lighting append
-      let prompt = BASE_PROMPT_V3_MAIN;
-      if (selectedV3Style && V3_LIGHTING_MAP[selectedV3Style]) {
-        prompt += '\n\n' + V3_LIGHTING_MAP[selectedV3Style];
-      }
-      if (details) {
-        prompt += '\nAdditional details: ' + details;
-      }
-      return prompt;
-    }
-
-    // V2 original logic
-    const base    = BASE_PROMPT_V2;
-    let prompt    = base;
-    prompt += '\nLighting style: ' + (selectedStyle || 'Natural Daylight');
-    if (details) {
-      prompt += '\nAdditional details: ' + details;
-    }
-    return prompt;
-  }
-
-  // ── BUG FIX: updateBasePromptDisplay() ─────────────────────
-  function updateBasePromptDisplay() {
-    if (selectedVersion === 'v3') {
-      document.getElementById('prompt-base-display').textContent = BASE_PROMPT_V3_MAIN;
-    } else {
-      document.getElementById('prompt-base-display').textContent = BASE_PROMPT_V2;
-    }
-  }
-
-  // ── BUG FIX: updatePromptPreview() ─────────────────────────
-  // Re-renders the live Prompt Preview box.
-  // Triggers: page load, any keystroke in textarea, lighting style click, version switch.
-  function updatePromptPreview() {
-    const details  = document.getElementById('user-input').value.trim();
-    const box      = document.getElementById('prompt-preview-box');
-
-    if (selectedVersion === 'v3') {
-      let html = esc(BASE_PROMPT_V3_MAIN);
-      if (selectedV3Style && V3_LIGHTING_MAP[selectedV3Style]) {
-        const lightingLabels = { morning: '🌅 แสงแดดยามเช้า (Morning Light)', noon: '☀️ แสงแดดกลางวัน (Noon Light)', afternoon: '🌇 แสงแดดยามบ่าย (Afternoon Light)' };
-        html += '\n\n<span class="preview-additional">[Lighting] ' + esc(lightingLabels[selectedV3Style]) + ':\n' + esc(V3_LIGHTING_MAP[selectedV3Style]) + '</span>';
-      }
-      if (details) {
-        html += '\n<span class="preview-additional">Additional details: ' + esc(details) + '</span>';
-      }
-      box.innerHTML = html;
-      return;
-    }
-
-    // V2 original
-    const base     = BASE_PROMPT_V2;
-    const lighting = selectedStyle || 'Natural Daylight';
-    let html = esc(base) + '\n' + esc('Lighting style: ' + lighting);
-    if (details) {
-      html += '\n<span class="preview-additional">Additional details: ' + esc(details) + '</span>';
-    }
-    box.innerHTML = html;
-  }
-
-  // XSS-safe HTML escaper for user input inside innerHTML
-  function esc(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
-  // ── Main Upload Zone ─────────────────────────────────────────
-  const uploadZone  = document.getElementById('upload-zone');
-  const fileInput   = document.getElementById('file-input');
-  const previewWrap = document.getElementById('preview-wrap');
-  const previewImg  = document.getElementById('preview-img');
-  const previewClear= document.getElementById('preview-clear');
-  const btnGenerate = document.getElementById('btn-generate');
-
-  fileInput.addEventListener('change', () => {
-    if (fileInput.files[0]) setFile(fileInput.files[0]);
-  });
-
-  ['dragenter','dragover'].forEach(evt => {
-    uploadZone.addEventListener(evt, e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
-  });
-  ['dragleave','drop'].forEach(evt => {
-    uploadZone.addEventListener(evt, e => { e.preventDefault(); uploadZone.classList.remove('drag-over'); });
-  });
-  uploadZone.addEventListener('drop', e => {
-    const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith('image/')) setFile(file);
-    else showToast('error', 'Invalid file', 'Please drop an image file (PNG, JPG, WEBP).');
-  });
-
-  function setFile(file) {
-    if (file.size > 20 * 1024 * 1024) { showToast('error', 'File too large', 'Maximum image size is 20 MB.'); return; }
-    selectedFile = file;
-    const reader = new FileReader();
-    reader.onload = e => {
-      previewImg.src = e.target.result;
-      uploadZone.style.display  = 'none';
-      previewWrap.style.display = 'block';
-      updateGenerateBtn();
-    };
-    reader.readAsDataURL(file);
-  }
-
-  previewClear.addEventListener('click', () => {
-    selectedFile = null;
-    fileInput.value = '';
-    previewImg.src = '';
-    previewWrap.style.display = 'none';
-    uploadZone.style.display  = 'block';
-    updateGenerateBtn();
-  });
-
-  // ── H: Reference Image Upload (V3 only) ─────────────────────
-  const refZone        = document.getElementById('ref-upload-zone');
-  const refInput       = document.getElementById('ref-file-input');
-  const refPreviewWrap = document.getElementById('ref-preview-wrap');
-  const refPreviewImg  = document.getElementById('ref-preview-img');
-  const refPreviewClear= document.getElementById('ref-preview-clear');
-
-  refInput.addEventListener('change', () => {
-    if (refInput.files[0]) setRefFile(refInput.files[0]);
-  });
-  ['dragenter','dragover'].forEach(evt => {
-    refZone.addEventListener(evt, e => { e.preventDefault(); refZone.classList.add('drag-over'); });
-  });
-  ['dragleave','drop'].forEach(evt => {
-    refZone.addEventListener(evt, e => { e.preventDefault(); refZone.classList.remove('drag-over'); });
-  });
-  refZone.addEventListener('drop', e => {
-    const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith('image/')) setRefFile(file);
-  });
-
-  function setRefFile(file) {
-    selectedRefFile = file;
-    const reader = new FileReader();
-    reader.onload = e => {
-      refPreviewImg.src = e.target.result;
-      refZone.style.display        = 'none';
-      refPreviewWrap.style.display = 'block';
-    };
-    reader.readAsDataURL(file);
-  }
-
-  refPreviewClear.addEventListener('click', () => {
-    selectedRefFile = null; refInput.value = ''; refPreviewImg.src = '';
-    refPreviewWrap.style.display = 'none';
-    refZone.style.display        = 'block';
-  });
-
-  // ── Version Toggle ──────────────────────────────────────────
-  document.querySelectorAll('.version-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.version-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedVersion = btn.dataset.version;
-      document.getElementById('version-desc').textContent = VERSION_META[selectedVersion];
-
-      // H: Show reference image card only for V3
-      document.getElementById('ref-image-card').style.display =
-        selectedVersion === 'v3' ? 'block' : 'none';
-
-      // Show correct lighting card
-      document.getElementById('v2-lighting-card').style.display =
-        selectedVersion === 'v2' ? 'block' : 'none';
-      document.getElementById('v3-lighting-card').style.display =
-        selectedVersion === 'v3' ? 'block' : 'none';
-
-      if (selectedVersion === 'v2') {
-        selectedRefFile = null; refInput.value = ''; refPreviewImg.src = '';
-        refPreviewWrap.style.display = 'none';
-        refZone.style.display        = 'block';
-        // reset V3 lighting selection
-        selectedV3Style = null;
-        document.querySelectorAll('.lighting-card').forEach(c => c.classList.remove('active'));
-      }
-
-      // BUG FIX: version change → different base prompt → update both display + preview
-      updateBasePromptDisplay();
-      updatePromptPreview();
-    });
-  });
-
-  // ── V3 Lighting Card Toggle ──────────────────────────────────
-  document.querySelectorAll('.lighting-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const style = card.dataset.v3style;
-      if (selectedV3Style === style) {
-        // Toggle off if clicking the same one
-        selectedV3Style = null;
-        card.classList.remove('active');
-      } else {
-        // Switch to new one
-        document.querySelectorAll('.lighting-card').forEach(c => c.classList.remove('active'));
-        selectedV3Style = style;
-        card.classList.add('active');
-      }
-      updatePromptPreview();
-    });
-  });
-
-  // ── Lighting Style (V2) ──────────────────────────────────────
-  document.querySelectorAll('.style-pill').forEach(pill => {
-    pill.addEventListener('click', () => {
-      document.querySelectorAll('.style-pill').forEach(p => p.classList.remove('active'));
-      pill.classList.add('active');
-      selectedStyle = pill.dataset.style;
-      // BUG FIX: lighting style change → update preview
-      updatePromptPreview();
-    });
-  });
-
-  // ── Char Count + BUG FIX: Live Preview on every keystroke ───
-  const userInput = document.getElementById('user-input');
-  const charCount = document.getElementById('char-count');
-  userInput.addEventListener('input', () => {
-    charCount.textContent = userInput.value.length;
-    // BUG FIX: Additional Details typed → preview updates instantly
-    updatePromptPreview();
-  });
-
-  // ── Generate Button ─────────────────────────────────────────
-  function updateGenerateBtn() {
-    btnGenerate.disabled = !selectedFile;
-  }
-
-  btnGenerate.addEventListener('click', handleSubmit);
-
-  async function handleSubmit() {
-    if (!selectedFile) {
-      showToast('error', 'No image', 'Please upload an image before generating.');
-      return;
-    }
-
-    setLoading(true);
-
-    const formData = new FormData();
-    formData.append('image', selectedFile);
-    formData.append('version', selectedVersion);
-    // Send correct lighting style depending on version
-    if (selectedVersion === 'v3') {
-      formData.append('lighting_style', selectedV3Style || '');
-    } else {
-      formData.append('lighting_style', selectedStyle);
-    }
-    // 'user_input' field name unchanged — backend reads it and calls build_prompt()
-    formData.append('user_input', userInput.value.trim());
-
-    if (selectedVersion === 'v3' && selectedRefFile) {
-      formData.append('ref_image', selectedRefFile);
-    }
-
-    try {
-      const resp = await fetch('/upload', { method: 'POST', body: formData });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
-      persistTaskId(data.task_id);
-      showToast('success', 'Job queued', `Position #${data.queue_position} in queue. Redirecting...`);
-      setTimeout(() => { window.location.href = '/queue'; }, 1200);
-    } catch (err) {
-      setLoading(false);
-      showToast('error', 'Submission failed', err.message);
-    }
-  }
-
-  function setLoading(on) {
-    btnGenerate.disabled = on;
-    btnGenerate.classList.toggle('loading', on);
-    if (on) {
-      const sp = document.createElement('span');
-      sp.className = 'spinner';
-      btnGenerate.innerHTML = '';
-      btnGenerate.appendChild(sp);
-      btnGenerate.append(' Generating...');
-    } else {
-      btnGenerate.innerHTML = `
-        <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-        </svg>
-        Generate Render`;
-    }
-  }
-
-  // ── localStorage ────────────────────────────────────────────
-  function persistTaskId(taskId) {
-    const ids = getTaskIds();
-    if (!ids.includes(taskId)) { ids.unshift(taskId); localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); }
-  }
-
-  function getTaskIds() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
-  }
-
-  (function updateQueueBadge() {
-    const ids = getTaskIds();
-    if (!ids.length) return;
-    document.getElementById('queue-link').innerHTML = `
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
-        <line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/>
-        <line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+    </div>
+    <span class="logo-name">AI Render Studio</span>
+  </a>
+  <nav>
+    <a href="/" class="nav-link active">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
       </svg>
-      Queue <span style="background:var(--accent);color:white;border-radius:99px;
-        padding:1px 7px;font-size:.72rem;margin-left:2px">${ids.length}</span>`;
-  })();
+      Generate
+    </a>
+    <a href="/queue" class="nav-link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      Queue
+    </a>
+    <a href="/history" class="nav-link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="12 8 12 12 14 14"/>
+        <path d="M3.05 11a9 9 0 1 0 .5-4.5"/>
+        <polyline points="3 3 3 7 7 7"/>
+      </svg>
+      History
+    </a>
+  </nav>
+</header>
 
-  // ── Toast ────────────────────────────────────────────────────
-  function showToast(type, title, message, duration = 4500) {
-    const icons = {
-      error:   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
-      success: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
-    };
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.innerHTML = `
-      <div class="toast-icon">${icons[type] || ''}</div>
-      <div class="toast-body">
-        <div class="toast-title">${title}</div>
-        <div class="toast-msg">${message}</div>
-      </div>
-      <button class="toast-close" onclick="this.closest('.toast').remove()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+<!-- ── Prompt Bar ──────────────────────────────────────────── -->
+<div class="prompt-bar">
+  <div class="prompt-wrap">
+    <svg class="prompt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <input type="text" id="user_input"
+      placeholder="รายละเอียดเพิ่มเติม เช่น วัสดุหิน ไฟอุ่น บรรยากาศสปา… (ภาษาไทยหรืออังกฤษ)" />
+  </div>
+  <button class="btn-generate" id="generate-btn" type="button">
+    <div class="spin"></div>
+    <span class="btn-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+        style="margin-right:6px;vertical-align:-2px">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      สร้างภาพ
+    </span>
+  </button>
+</div>
+
+<!-- ── Workspace ───────────────────────────────────────────── -->
+<div class="workspace">
+
+  <!-- ══ LEFT PANEL ══════════════════════════════════════════ -->
+  <div class="left-panel">
+
+    <!-- 1. Source Image -->
+    <div class="panel-section">
+      <div class="section-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
         </svg>
-      </button>`;
-    document.getElementById('toast-container').appendChild(toast);
-    setTimeout(() => toast.remove(), duration);
+        รูปภาพต้นฉบับ (Source Image)
+      </div>
+      <div class="upload-zone" id="drop-main">
+        <input type="file" id="image-input" name="image" accept="image/*" />
+        <div class="upload-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </div>
+        <div class="upload-title">วางรูปที่นี่ หรือคลิกเลือก</div>
+        <div class="upload-sub">PNG, JPG, WebP · รูป Render 3D อินทีเรียต้นฉบับ</div>
+      </div>
+      <div class="upload-preview" id="main-preview">
+        <img id="main-preview-img" src="" alt="" />
+        <button class="upload-preview-clear" id="main-clear">×</button>
+      </div>
+    </div>
+
+    <!-- 2. Model Version -->
+    <div class="panel-section">
+      <div class="section-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          <path d="M4.93 4.93a10 10 0 0 0 0 14.14"/>
+        </svg>
+        เลือกโมเดล AI
+      </div>
+      <div class="version-toggle">
+        <button class="version-btn active" data-version="v2" type="button">
+          <span class="version-tag">V2</span>
+          <span class="version-sub">Qwen Image Edit</span>
+          <span class="version-desc">(ปรับสไตล์หลากหลาย)</span>
+        </button>
+        <button class="version-btn" data-version="v3" type="button">
+          <span class="version-tag">V3</span>
+          <span class="version-sub">Flux Image Edit</span>
+          <span class="version-desc">(คุณภาพสูง แสงสมจริง)</span>
+        </button>
+      </div>
+      <input type="hidden" id="version-input" name="version" value="v2" />
+    </div>
+
+    <!-- ── V2 Settings ─────────────────────────────────────── -->
+    <div id="panel-v2">
+
+      <!-- Rendering Style -->
+      <div class="panel-section">
+        <div class="section-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          สไตล์การเรนเดอร์ (Rendering Style)
+        </div>
+        <div class="style-grid" id="v2-style-grid"></div>
+      </div>
+
+      <!-- Ceiling / Lighting Features -->
+      <div class="panel-section">
+        <div class="section-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          </svg>
+          ไฟและเพดาน — เลือกได้หลายรายการ (Ceiling Features)
+        </div>
+        <div class="feat-grid" id="v2-feat-grid"></div>
+      </div>
+
+    </div>
+
+    <!-- ── V3 Settings ─────────────────────────────────────── -->
+    <div id="panel-v3" style="display:none">
+
+      <!-- Lighting -->
+      <div class="panel-section">
+        <div class="section-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          แสงและบรรยากาศ (Lighting Style)
+        </div>
+        <div class="lighting-grid" id="v3-lighting-grid"></div>
+      </div>
+
+      <!-- Enhancement -->
+      <div class="panel-section">
+        <div class="section-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+            <polyline points="16 7 22 7 22 13"/>
+          </svg>
+          ความเข้มการเปลี่ยนแปลง (Enhancement Strength)
+        </div>
+        <div class="option-group" id="v3-enh-group"></div>
+      </div>
+
+      <!-- Guidance -->
+      <div class="panel-section">
+        <div class="section-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          ความแม่นยำตาม Prompt (Guidance Strength)
+        </div>
+        <div class="option-group" id="v3-guid-group"></div>
+      </div>
+
+      <!-- Quality -->
+      <div class="panel-section">
+        <div class="section-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          คุณภาพการเรนเดอร์ (Quality Steps)
+        </div>
+        <div class="option-group" id="v3-qual-group"></div>
+      </div>
+
+    </div>
+
+    <!-- Prompt Preview (Live) -->
+    <div class="panel-section">
+      <div class="section-label" style="justify-content:space-between;margin-bottom:10px">
+        <span style="display:flex;align-items:center;gap:6px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          Prompt Preview
+        </span>
+        <span style="font-size:.64rem;background:var(--green-l);color:var(--green);padding:2px 8px;border-radius:99px;font-weight:700;text-transform:none;letter-spacing:0">● Live</span>
+      </div>
+      <div class="prompt-preview-box" id="prompt-preview-box">—</div>
+    </div>
+
+  </div>
+  <!-- end left-panel -->
+
+  <!-- ══ RIGHT PANEL ═════════════════════════════════════════ -->
+  <div class="right-panel">
+
+    <div class="preview-area" id="preview-area">
+      <div class="preview-empty" id="preview-empty">
+        <div class="preview-empty-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </div>
+        <div class="preview-empty-title">ยังไม่มีรูปภาพ</div>
+        <div class="preview-empty-sub">อัปโหลดรูป Render ต้นฉบับ ตั้งค่า แล้วกด "สร้างภาพ"</div>
+      </div>
+
+      <div class="preview-img-wrap" id="preview-main" style="display:none">
+        <img id="preview-large" src="" alt="Source" />
+      </div>
+
+      <div class="preview-loading" id="preview-loading">
+        <div class="loading-ring"></div>
+        <div style="text-align:center">
+          <div class="loading-text" id="loading-text">กำลังเรนเดอร์…</div>
+          <div class="loading-step" id="loading-step"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-strip" id="results-strip">
+      <div class="results-inner" id="results-inner"></div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text">พร้อมใช้งาน</span>
+      <span id="status-task" style="color:var(--text4);font-family:var(--mono)"></span>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- ── Jinja2 data → JS ─────────────────────────────────────── -->
+<script>
+// Data bridge from Flask template
+const V2_STYLES          = {{ v2_render_styles | tojson }};
+const V2_STYLE_PROMPTS   = {{ v2_render_style_prompts | tojson }};
+const V2_CEILING_FEATURES= {{ v2_ceiling_features | tojson }};
+const V3_LIGHTING        = {{ v3_lighting_options | tojson }};
+const V3_ENHANCEMENT     = {{ v3_enhancement_levels | tojson }};
+const V3_GUIDANCE        = {{ v3_guidance_levels | tojson }};
+const V3_QUALITY         = {{ v3_steps_options | tojson }};
+const BASE_PROMPT_V3     = {{ base_prompt_v3 | tojson }};
+
+// ── Metadata: icon + Thai label ────────────────────────────────
+const STYLE_META = {
+  photorealistic:  { icon:'📷', th:'(สมจริง เหมือนถ่ายรูปจริง)' },
+  luxury:          { icon:'👑', th:'(หรูหรา วัสดุพรีเมียม)' },
+  minimalist:      { icon:'◻️', th:'(เรียบง่าย โมเดิร์น ไม่รก)' },
+  warm_cozy:       { icon:'🕯️', th:'(อบอุ่น น่าอยู่ บรรยากาศสบาย)' },
+  industrial:      { icon:'🏭', th:'(สไตล์โรงงาน คอนกรีต โลหะ)' },
+  scandinavian:    { icon:'🌿', th:'(สแกนดิเนเวียน ไม้ สะอาด)' },
+  mid_century:     { icon:'🪑', th:'(มิดเซ็นจูรี่ คลาสสิก ย้อนยุค)' },
+  natural_daylight:{ icon:'☀️', th:'(แสงธรรมชาติ กลางวัน สว่าง)' },
+  evening:         { icon:'🌙', th:'(บรรยากาศยามค่ำ ไฟภายใน)' },
+};
+
+const CEILING_META = {
+  recessed_lights: { icon:'💡', th:'(ไฟฝังเพดาน Downlight)' },
+  chandelier:      { icon:'✨', th:'(โคมระย้า หรูหรา)' },
+  track_lighting:  { icon:'🔦', th:'(ไฟแทร็ก ปรับทิศทางได้)' },
+  coffered_ceiling:{ icon:'⬛', th:'(เพดานตาราง Coffered)' },
+  exposed_beams:   { icon:'🪵', th:'(คานไม้โชว์ สไตล์ Rustic)' },
+  led_strip:       { icon:'〰️', th:'(LED รอบขอบเพดาน)' },
+  pendant_lights:  { icon:'💫', th:'(โคมแขวน ตกแต่ง)' },
+  ceiling_fan:     { icon:'🌀', th:'(พัดลมเพดานพร้อมไฟ)' },
+};
+
+const ENH_META = {
+  subtle:   { th:'(รักษาต้นฉบับมากที่สุด เปลี่ยนน้อย)' },
+  balanced: { th:'(สมดุล — แนะนำสำหรับงานทั่วไป)' },
+  strong:   { th:'(เปลี่ยนแปลงมาก สร้างสรรค์สูง)' },
+};
+
+const GUID_META = {
+  soft:   { th:'(นุ่มนวล AI มีอิสระ ยืดหยุ่น)' },
+  normal: { th:'(ปกติ สมดุลระหว่าง Prompt และ AI)' },
+  sharp:  { th:'(เข้มงวด ตาม Prompt อย่างแม่นยำ)' },
+};
+
+const QUAL_META = {
+  fast:     { th:'(เร็ว 15 Steps คุณภาพปานกลาง)' },
+  standard: { th:'(มาตรฐาน 20 Steps — แนะนำ)' },
+  quality:  { th:'(คุณภาพสูง 30 Steps ช้ากว่า)' },
+};
+
+// Ceiling feature descriptions for live prompt
+const V2_CEILING_MAP = {
+  recessed_lights: 'recessed ceiling downlights flush-mounted into the ceiling',
+  chandelier:      'an elegant statement chandelier as the central ceiling fixture',
+  track_lighting:  'a modern adjustable track lighting system on the ceiling',
+  coffered_ceiling:'architectural coffered ceiling with decorative recessed panels',
+  exposed_beams:   'exposed natural wooden ceiling beams as a rustic architectural feature',
+  led_strip:       'LED strip lighting along ceiling perimeter for soft indirect ambient glow',
+  pendant_lights:  'stylish decorative pendant lights hanging from the ceiling',
+  ceiling_fan:     'a ceiling fan with integrated light fixture',
+};
+
+// ── Build UI dynamically ───────────────────────────────────────
+function buildV2Styles() {
+  document.getElementById('v2-style-grid').innerHTML = V2_STYLES.map((key, i) => {
+    const m = STYLE_META[key] || { icon:'🎨', th:'' };
+    const label = key.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+    return `<label class="style-card">
+      <input type="radio" name="rendering_style" value="${key}" ${i===0?'checked':''} />
+      <span class="style-icon">${m.icon}</span>
+      <span class="style-texts">
+        <span class="style-name">${label}</span>
+        <span class="style-th">${m.th}</span>
+      </span>
+    </label>`;
+  }).join('');
+}
+
+function buildV2Feats() {
+  document.getElementById('v2-feat-grid').innerHTML = V2_CEILING_FEATURES.map(key => {
+    const m = CEILING_META[key] || { icon:'💡', th:'' };
+    const label = key.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+    return `<label class="feat-chip">
+      <input type="checkbox" name="ceiling_features" value="${key}" />
+      <span class="feat-icon">${m.icon}</span>
+      <span class="feat-texts">
+        <span class="feat-name">${label}</span>
+        <span class="feat-th">${m.th}</span>
+      </span>
+    </label>`;
+  }).join('');
+}
+
+function buildV3Lighting() {
+  document.getElementById('v3-lighting-grid').innerHTML =
+    Object.entries(V3_LIGHTING).map(([key, opt]) => `
+    <label class="light-card">
+      <input type="radio" name="lighting_style" value="${key}" />
+      <span class="light-emoji">${opt.icon}</span>
+      <span class="light-en">${opt.sub}</span>
+      <span class="light-th">(${opt.label})</span>
+    </label>`).join('');
+}
+
+function buildOptionGroup(id, dataObj, name, defaultKey, metaObj) {
+  document.getElementById(id).innerHTML = Object.entries(dataObj).map(([key, opt]) => {
+    const th = (metaObj[key] || {}).th || '';
+    const displayLabel = (opt.label || key).split(' — ')[0];
+    return `<label class="option-row">
+      <input type="radio" name="${name}" value="${key}" ${key===defaultKey?'checked':''} />
+      <span class="opt-dot"></span>
+      <span class="opt-body">
+        <span class="opt-label">${displayLabel}</span>
+        <span class="opt-desc">${th}</span>
+      </span>
+    </label>`;
+  }).join('');
+}
+
+buildV2Styles();
+buildV2Feats();
+buildV3Lighting();
+buildOptionGroup('v3-enh-group',  V3_ENHANCEMENT, 'v3_enhancement', 'balanced', ENH_META);
+buildOptionGroup('v3-guid-group', V3_GUIDANCE,    'v3_guidance',    'normal',   GUID_META);
+buildOptionGroup('v3-qual-group', V3_QUALITY,     'v3_quality',     'standard', QUAL_META);
+
+// ── Live prompt preview ────────────────────────────────────────
+function buildLivePrompt() {
+  const userText = (document.getElementById('user_input').value || '').trim();
+  let prompt = '';
+
+  if (currentVersion === 'v2') {
+    const styleEl = document.querySelector('input[name="rendering_style"]:checked');
+    const style   = styleEl ? styleEl.value : 'photorealistic';
+    const base    = V2_STYLE_PROMPTS[style] || '';
+    const feats   = [...document.querySelectorAll('input[name="ceiling_features"]:checked')]
+                    .map(cb => V2_CEILING_MAP[cb.value]).filter(Boolean);
+    prompt = base;
+    if (feats.length) prompt += '\n\nInclude: ' + feats.join('; ') + '.';
+    if (userText)     prompt += '\n\nAdditional: ' + userText;
+  } else {
+    const lightEl  = document.querySelector('input[name="lighting_style"]:checked');
+    const lighting = lightEl ? V3_LIGHTING[lightEl.value] : null;
+    prompt = BASE_PROMPT_V3.substring(0, 130) + '…';
+    if (lighting) prompt += '\n\nLighting: ' + lighting.prompt.substring(0, 90) + '…';
+    if (userText) prompt += '\n\nAdditional: ' + userText;
   }
 
-  // ── BUG FIX: Initialise on page load ────────────────────────
-  // Run after all functions are declared. Sets correct base prompt
-  // display and shows the initial preview for default V2 + first lighting style.
-  updateBasePromptDisplay();
-  updatePromptPreview();
+  document.getElementById('prompt-preview-box').textContent = prompt || '—';
+}
+
+// Attach live listeners
+document.getElementById('user_input').addEventListener('input', buildLivePrompt);
+document.addEventListener('change', e => {
+  const tracked = ['rendering_style','ceiling_features','lighting_style',
+                   'v3_enhancement','v3_guidance','v3_quality'];
+  if (tracked.includes(e.target?.name)) buildLivePrompt();
+});
+
+// ── Version toggle ─────────────────────────────────────────────
+let currentVersion = 'v2';
+
+document.querySelectorAll('.version-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.version-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentVersion = btn.dataset.version;
+    document.getElementById('version-input').value = currentVersion;
+    document.getElementById('panel-v2').style.display = currentVersion === 'v2' ? 'block' : 'none';
+    document.getElementById('panel-v3').style.display = currentVersion === 'v3' ? 'block' : 'none';
+    buildLivePrompt();
+  });
+});
+
+buildLivePrompt(); // initial
+
+// ── Upload — main image ────────────────────────────────────────
+let mainImageFile = null;
+const mainInput      = document.getElementById('image-input');
+const mainPreview    = document.getElementById('main-preview');
+const mainPreviewImg = document.getElementById('main-preview-img');
+const previewEmpty   = document.getElementById('preview-empty');
+const previewMain    = document.getElementById('preview-main');
+const previewLarge   = document.getElementById('preview-large');
+
+function applyFile(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  mainImageFile = f;
+  const url = URL.createObjectURL(f);
+  mainPreviewImg.src = url;
+  mainPreview.style.display = 'block';
+  previewLarge.src = url;
+  previewEmpty.style.display = 'none';
+  previewMain.style.display  = 'flex';
+}
+
+mainInput.addEventListener('change', () => applyFile(mainInput.files[0]));
+document.getElementById('main-clear').addEventListener('click', e => {
+  e.stopPropagation();
+  mainInput.value = '';
+  mainImageFile = null;
+  mainPreview.style.display  = 'none';
+  previewEmpty.style.display = 'flex';
+  previewMain.style.display  = 'none';
+});
+
+// Drag & drop
+const dropMain = document.getElementById('drop-main');
+dropMain.addEventListener('dragover', e => { e.preventDefault(); dropMain.classList.add('drag-over'); });
+dropMain.addEventListener('dragleave', () => dropMain.classList.remove('drag-over'));
+dropMain.addEventListener('drop', e => {
+  e.preventDefault(); dropMain.classList.remove('drag-over');
+  applyFile(e.dataTransfer.files[0]);
+});
+
+// ── FormData builder ───────────────────────────────────────────
+function buildFormData() {
+  if (!mainImageFile) return null;
+  const fd = new FormData();
+  fd.append('image',      mainImageFile, mainImageFile.name);
+  fd.append('version',    currentVersion);
+  fd.append('user_input', document.getElementById('user_input').value.trim());
+
+  if (currentVersion === 'v2') {
+    const s = document.querySelector('input[name="rendering_style"]:checked');
+    if (s) fd.append('rendering_style', s.value);
+    document.querySelectorAll('input[name="ceiling_features"]:checked')
+      .forEach(cb => fd.append('ceiling_features', cb.value));
+  } else {
+    const l = document.querySelector('input[name="lighting_style"]:checked');
+    if (l) fd.append('lighting_style', l.value);
+    const en= document.querySelector('input[name="v3_enhancement"]:checked');
+    if (en) fd.append('v3_enhancement', en.value);
+    const g = document.querySelector('input[name="v3_guidance"]:checked');
+    if (g)  fd.append('v3_guidance', g.value);
+    const q = document.querySelector('input[name="v3_quality"]:checked');
+    if (q)  fd.append('v3_quality', q.value);
+  }
+  return fd;
+}
+
+// ── Generate ──────────────────────────────────────────────────
+const STORAGE_KEY = 'ai_render_tasks';
+const POLL_MS     = 2500;
+let currentTaskId  = null;
+let pollTimer      = null;
+let currentResults = [];
+
+function addTaskId(id) {
+  try {
+    const ids = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (!ids.includes(id)) { ids.unshift(id); localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); }
+  } catch {}
+}
+
+const genBtn = document.getElementById('generate-btn');
+genBtn.addEventListener('click', async () => {
+  if (!mainImageFile) { showToast('กรุณาอัปโหลดรูปภาพต้นฉบับก่อน', 'error'); return; }
+  const fd = buildFormData();
+  if (!fd) return;
+
+  setLoading(true);
+  setStatus('processing', 'กำลังส่งงาน…');
+
+  try {
+    const resp = await fetch('/upload', { method: 'POST', body: fd });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+    currentTaskId = data.task_id;
+    addTaskId(currentTaskId);
+    setStatus('processing', `คิว #${data.queue_position || '?'} — Task ${currentTaskId.substring(0,8)}`);
+    document.getElementById('status-task').textContent = currentTaskId.substring(0,8) + '…';
+    document.getElementById('loading-text').textContent = 'กำลังเรนเดอร์…';
+    document.getElementById('loading-step').textContent =
+      currentVersion === 'v2' ? 'กำลังประมวลผลด้วย Qwen Image Edit (V2)' : 'กำลังประมวลผลด้วย Flux Image Edit (V3)';
+    startPolling(currentTaskId);
+  } catch (err) {
+    setLoading(false);
+    setStatus('error', 'ส่งงานไม่สำเร็จ');
+    showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+  }
+});
+
+function startPolling(taskId) {
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => pollTask(taskId), POLL_MS);
+}
+
+async function pollTask(taskId) {
+  try {
+    const resp = await fetch(`/task/${taskId}`);
+    if (!resp.ok) return;
+    const data = await resp.json();
+
+    if (data.status === 'queued' || data.status === 'processing') {
+      setStatus('processing',
+        data.status === 'queued'
+          ? `รอคิว — ตำแหน่ง #${data.queue_position || '?'}`
+          : 'กำลังประมวลผล…');
+      return;
+    }
+    clearInterval(pollTimer);
+
+    if (data.status === 'done' && data.images?.length) {
+      setLoading(false);
+      setStatus('active', `เสร็จแล้ว — ได้ ${data.images.length} รูป`);
+      showResults(data.images, data.version);
+      showToast('เรนเดอร์เสร็จสมบูรณ์ ✓', 'success');
+    } else if (data.status === 'error') {
+      setLoading(false);
+      setStatus('error', 'เกิดข้อผิดพลาด');
+      showToast('Render Error: ' + (data.error || 'Unknown'), 'error');
+    }
+  } catch {}
+}
+
+function showResults(images, version) {
+  currentResults = images;
+  const strip = document.getElementById('results-strip');
+  const inner = document.getElementById('results-inner');
+
+  inner.innerHTML = images.map((img, i) => {
+    const url = buildImageUrl(version, img);
+    return `<div class="result-thumb ${i===0?'active':''}" data-url="${url}" data-fname="${img.filename}">
+      <img src="${url}" alt="Result ${i+1}" loading="lazy" />
+      <div class="result-dl">
+        <button class="result-dl-btn" data-url="${url}" data-name="${img.filename}" title="ดาวน์โหลด">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+
+  strip.classList.add('has-results');
+
+  if (images.length > 0) {
+    previewLarge.src = buildImageUrl(version, images[0]);
+    previewEmpty.style.display = 'none';
+    previewMain.style.display  = 'flex';
+  }
+
+  inner.querySelectorAll('.result-thumb').forEach(thumb => {
+    thumb.addEventListener('click', () => {
+      inner.querySelectorAll('.result-thumb').forEach(t => t.classList.remove('active'));
+      thumb.classList.add('active');
+      previewLarge.src = thumb.dataset.url;
+    });
+  });
+
+  inner.querySelectorAll('.result-dl-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      triggerDownload(btn.dataset.url, btn.dataset.name);
+    });
+  });
+}
+
+function buildImageUrl(version, img) {
+  let url = `/view/${version}/${encodeURIComponent(img.filename)}?type=${img.type||'output'}`;
+  if (img.subfolder) url += `&subfolder=${encodeURIComponent(img.subfolder)}`;
+  return url;
+}
+
+function triggerDownload(url, filename) {
+  const a = document.createElement('a');
+  a.href = url; a.download = filename || 'render.png';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function setLoading(on) {
+  document.getElementById('preview-loading').classList.toggle('visible', on);
+  genBtn.disabled = on;
+  genBtn.classList.toggle('loading', on);
+}
+
+function setStatus(type, text) {
+  document.getElementById('status-dot').className = 'status-dot' + (type ? ` ${type}` : '');
+  document.getElementById('status-text').textContent = text;
+}
+
+let toastTimer = null;
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.className = 'toast ' + type;
+  clearTimeout(toastTimer);
+  setTimeout(() => toast.classList.add('show'), 10);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — AI Render Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #f0f2f5;
+      --bg2:         #ffffff;
+      --surface:     #f8f9fb;
+      --surface2:    #f0f2f5;
+      --surface3:    #e8eaed;
+      --border:      #e5e7eb;
+      --border2:     #d1d5db;
+      --text1:       #111827;
+      --text2:       #374151;
+      --text3:       #6b7280;
+      --text4:       #9ca3af;
+      --accent:      #4f46e5;
+      --accent-h:    #4338ca;
+      --accent-l:    #eef2ff;
+      --accent-b:    #c7d2fe;
+      --accent-glow: rgba(79,70,229,.14);
+      --green:       #16a34a;
+      --green-l:     #f0fdf4;
+      --amber:       #d97706;
+      --amber-l:     #fffbeb;
+      --red:         #dc2626;
+      --red-l:       #fef2f2;
+      --v2-color:    #0ea5e9;
+      --v2-bg:       #f0f9ff;
+      --v2-b:        #bae6fd;
+      --v3-color:    #8b5cf6;
+      --v3-bg:       #f5f3ff;
+      --v3-b:        #ddd6fe;
+      --radius-sm:   6px;
+      --radius:      10px;
+      --radius-lg:   16px;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,.07);
+      --shadow:      0 4px 12px rgba(0,0,0,.08);
+      --shadow-lg:   0 16px 48px rgba(0,0,0,.18);
+      --font:        'Sarabun', sans-serif;
+      --mono:        'DM Mono', monospace;
+    }
+
+    html { font-size: 14px; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text1);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── Header ──────────────────────────────────────────── */
+    header {
+      height: 54px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 200;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text1); }
+    .logo-mark {
+      width: 30px; height: 30px; background: #000; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    .logo-mark svg { color: #fff; }
+    .logo-name { font-size: .92rem; font-weight: 700; letter-spacing: -.01em; }
+    .logo-badge {
+      font-size: .67rem; font-weight: 600; padding: 2px 8px;
+      background: var(--accent-l); color: var(--accent); border-radius: 99px;
+    }
+
+    nav { display: flex; align-items: center; gap: 3px; }
+    .nav-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: var(--radius-sm);
+      font-size: .82rem; font-weight: 500; color: var(--text3);
+      text-decoration: none; transition: background .15s, color .15s;
+    }
+    .nav-link:hover { background: var(--surface2); color: var(--text1); }
+    .nav-link.active { background: var(--accent-l); color: var(--accent); font-weight: 600; }
+
+    /* ── Page wrapper ────────────────────────────────────── */
+    .page { max-width: 1300px; margin: 0 auto; padding: 32px 24px 80px; }
+
+    /* ── Top bar ─────────────────────────────────────────── */
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 16px;
+    }
+
+    .page-title { font-size: 1.4rem; font-weight: 700; letter-spacing: -.02em; }
+    .page-sub   { font-size: .8rem; color: var(--text3); margin-top: 2px; }
+
+    /* ── Stats chips ─────────────────────────────────────── */
+    .stats-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+
+    .stat-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 14px;
+      background: var(--bg2); border: 1px solid var(--border2);
+      border-radius: var(--radius); font-size: .8rem; color: var(--text3);
+    }
+    .stat-chip strong { font-size: .95rem; font-weight: 700; color: var(--text1); }
+    .chip-v2 { border-color: var(--v2-b); background: var(--v2-bg); }
+    .chip-v2 strong { color: var(--v2-color); }
+    .chip-v3 { border-color: var(--v3-b); background: var(--v3-bg); }
+    .chip-v3 strong { color: var(--v3-color); }
+
+    /* ── Filter tabs ─────────────────────────────────────── */
+    .filter-bar {
+      display: flex; align-items: center; gap: 0;
+      margin-bottom: 24px;
+      background: var(--bg2); border: 1px solid var(--border2);
+      border-radius: var(--radius); padding: 4px;
+      width: fit-content;
+    }
+
+    .filter-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 20px; border: none; border-radius: 7px;
+      font: inherit; font-size: .84rem; font-weight: 500;
+      color: var(--text3); background: none; cursor: pointer;
+      transition: all .15s; white-space: nowrap;
+    }
+    .filter-btn .count {
+      font-size: .7rem; font-weight: 700; padding: 2px 6px;
+      border-radius: 99px; background: var(--surface3); color: var(--text3);
+      min-width: 20px; text-align: center;
+    }
+    .filter-btn:hover { color: var(--text1); background: var(--surface2); }
+    .filter-btn.active {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    .filter-btn.active .count { background: rgba(255,255,255,.25); color: #fff; }
+    .filter-btn.active-v2 { background: var(--v2-color); }
+    .filter-btn.active-v2 .count { background: rgba(255,255,255,.25); color: #fff; }
+    .filter-btn.active-v3 { background: var(--v3-color); }
+    .filter-btn.active-v3 .count { background: rgba(255,255,255,.25); color: #fff; }
+
+    /* ── Gallery grid ────────────────────────────────────── */
+    .gallery-grid {
+      columns: 4 220px; column-gap: 12px;
+    }
+
+    .gallery-item {
+      break-inside: avoid; margin-bottom: 12px;
+      border-radius: var(--radius); overflow: hidden;
+      position: relative; cursor: pointer;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      transition: transform .2s, box-shadow .2s;
+      display: block;
+    }
+    .gallery-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .gallery-item img {
+      width: 100%; display: block; vertical-align: top;
+      transition: transform .25s;
+    }
+    .gallery-item:hover img { transform: scale(1.03); }
+
+    /* Item overlay */
+    .item-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.65) 0%, rgba(0,0,0,0) 50%);
+      opacity: 0; transition: opacity .2s;
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 12px;
+      gap: 6px;
+    }
+    .gallery-item:hover .item-overlay { opacity: 1; }
+
+    .item-meta {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .item-badges { display: flex; align-items: center; gap: 5px; }
+
+    .ver-badge {
+      font-size: .67rem; font-weight: 700; padding: 2px 7px;
+      border-radius: 99px; font-family: var(--mono);
+    }
+    .ver-badge-v2 { background: var(--v2-color); color: #fff; }
+    .ver-badge-v3 { background: var(--v3-color); color: #fff; }
+
+    .item-time { font-size: .68rem; color: rgba(255,255,255,.7); }
+
+    .item-actions { display: flex; gap: 6px; }
+
+    .btn-icon {
+      width: 30px; height: 30px;
+      background: rgba(255,255,255,.92);
+      border: none; border-radius: 7px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text1); transition: background .15s;
+    }
+    .btn-icon:hover { background: #fff; }
+
+    /* ── Loading shimmer ─────────────────────────────────── */
+    .shimmer {
+      background: linear-gradient(90deg, var(--surface2) 25%, var(--surface3) 50%, var(--surface2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: var(--radius); height: 200px; margin-bottom: 12px;
+    }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* ── Empty state ─────────────────────────────────────── */
+    .empty-state {
+      text-align: center; padding: 90px 24px;
+    }
+    .empty-icon {
+      width: 80px; height: 80px; margin: 0 auto 20px;
+      border: 1.5px dashed var(--border2); border-radius: 20px;
+      display: flex; align-items: center; justify-content: center; color: var(--border2);
+    }
+    .empty-title { font-size: 1.05rem; font-weight: 600; color: var(--text3); margin-bottom: 6px; }
+    .empty-sub   { font-size: .84rem; color: var(--text4); margin-bottom: 28px; }
+    .btn-go {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 24px; background: #000; color: #fff;
+      border-radius: var(--radius); font: inherit; font-size: .9rem; font-weight: 600;
+      text-decoration: none; box-shadow: 0 2px 8px var(--accent-glow);
+      transition: background .15s;
+    }
+    .btn-go:hover { background: var(--accent-h); }
+
+    /* ── Poll indicator ──────────────────────────────────── */
+    .poll-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 16px; font-size: .76rem; color: var(--text3);
+    }
+    .poll-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      animation: pulse-dot 2s infinite;
+    }
+    .poll-dot.idle { background: var(--border2); animation: none; }
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* ── Lightbox ────────────────────────────────────────── */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 500;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .lightbox.open { opacity: 1; pointer-events: all; }
+
+    .lb-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,.88); backdrop-filter: blur(4px);
+    }
+
+    .lb-box {
+      position: relative; z-index: 1;
+      max-width: min(90vw, 1100px); max-height: 92vh;
+      display: flex; flex-direction: column;
+      border-radius: var(--radius-lg); overflow: hidden;
+      background: var(--bg2); box-shadow: var(--shadow-lg);
+      transform: scale(.96); transition: transform .2s;
+    }
+    .lightbox.open .lb-box { transform: scale(1); }
+
+    .lb-img-wrap {
+      flex: 1; min-height: 0; overflow: hidden;
+      background: #000; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .lb-img-wrap img {
+      max-width: 100%; max-height: 78vh;
+      object-fit: contain; display: block;
+    }
+
+    .lb-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      background: var(--bg2); flex-shrink: 0; gap: 12px;
+    }
+
+    .lb-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lb-filename {
+      font-size: .78rem; font-family: var(--mono); color: var(--text3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px;
+    }
+
+    .lb-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .lb-nav {
+      display: flex; align-items: center; gap: 4px;
+    }
+    .lb-nav-btn {
+      width: 34px; height: 34px; border: 1px solid var(--border2);
+      border-radius: 8px; background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text2); transition: all .15s; font: inherit;
+    }
+    .lb-nav-btn:hover { background: var(--surface2); }
+    .lb-nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .lb-counter { font-size: .78rem; color: var(--text3); padding: 0 4px; white-space: nowrap; }
+
+    .btn-dl-lb {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 16px; background: var(--accent); color: #fff;
+      border: none; border-radius: var(--radius-sm); cursor: pointer;
+      font: inherit; font-size: .82rem; font-weight: 600; transition: background .15s;
+    }
+    .btn-dl-lb:hover { background: var(--accent-h); }
+
+    .lb-close {
+      width: 34px; height: 34px; border: 1px solid var(--border2);
+      border-radius: 8px; background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text2); transition: all .15s; font: inherit;
+    }
+    .lb-close:hover { background: var(--red-l); color: var(--red); border-color: #fca5a5; }
+
+    /* ── Action row ──────────────────────────────────────── */
+    .action-row {
+      display: flex; justify-content: flex-end; margin-bottom: 20px;
+    }
+    .btn-clear {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; background: none; border: 1px solid var(--border2);
+      border-radius: 7px; font: inherit; font-size: .78rem;
+      color: var(--text3); cursor: pointer; transition: border-color .15s, color .15s;
+    }
+    .btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 700px) {
+      .gallery-grid { columns: 2 160px; }
+      .page { padding: 20px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────── -->
+<header>
+  <a href="/" class="logo">
+    <div class="logo-mark">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+    </div>
+    <span class="logo-name">AI Render Studio</span>
+  </a>
+  <nav>
+    <a href="/" class="nav-link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      Generate
+    </a>
+    <a href="/queue" class="nav-link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      Queue
+    </a>
+  </nav>
+</header>
+
+<!-- ── Main ───────────────────────────────────────────────── -->
+<div class="page">
+
+  <!-- Title -->
+  <div class="top-bar">
+    <div>
+      <div class="page-title">แกลอรี่ภาพ</div>
+      <div class="page-sub">รูปภาพทั้งหมดที่เคยสร้าง รวม 2 เวอร์ชัน</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" id="stats-row">
+    <div class="stat-chip">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      </svg>
+      รูปทั้งหมด <strong id="stat-all">0</strong>
+    </div>
+    <div class="stat-chip chip-v2">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--v2-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      V2 Qwen <strong id="stat-v2">0</strong>
+    </div>
+    <div class="stat-chip chip-v3">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--v3-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      V3 Flux <strong id="stat-v3">0</strong>
+    </div>
+    <div class="stat-chip" id="stat-pending-chip" style="display:none">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      กำลังรอ <strong id="stat-pending" style="color:var(--amber)">0</strong>
+    </div>
+  </div>
+
+  <!-- Poll indicator -->
+  <div class="poll-row" id="poll-row" style="display:none">
+    <div class="poll-dot" id="poll-dot"></div>
+    <span id="poll-msg">กำลังโหลด…</span>
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all" id="btn-all">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      </svg>
+      ทั้งหมด
+      <span class="count" id="count-all">0</span>
+    </button>
+    <button class="filter-btn" data-filter="v2" id="btn-v2">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      V2 — Qwen
+      <span class="count" id="count-v2">0</span>
+    </button>
+    <button class="filter-btn" data-filter="v3" id="btn-v3">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      V3 — Flux
+      <span class="count" id="count-v3">0</span>
+    </button>
+  </div>
+
+  <!-- Action row -->
+  <div class="action-row" id="action-row" style="display:none">
+    <button class="btn-clear" id="btn-clear">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+      </svg>
+      ล้างประวัติ
+    </button>
+  </div>
+
+  <!-- Gallery -->
+  <div class="gallery-grid" id="gallery-grid">
+    <!-- shimmer skeletons while loading -->
+    <div class="shimmer"></div>
+    <div class="shimmer" style="height:160px"></div>
+    <div class="shimmer" style="height:240px"></div>
+    <div class="shimmer" style="height:180px"></div>
+    <div class="shimmer" style="height:220px"></div>
+    <div class="shimmer" style="height:160px"></div>
+    <div class="shimmer" style="height:200px"></div>
+    <div class="shimmer" style="height:170px"></div>
+  </div>
+
+  <!-- Empty state (hidden) -->
+  <div id="empty-state" style="display:none">
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+      </div>
+      <div class="empty-title" id="empty-title">ยังไม่มีรูปภาพ</div>
+      <div class="empty-sub" id="empty-sub">สร้างภาพก่อนจึงจะปรากฏที่นี่</div>
+      <a href="/" class="btn-go">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        เริ่มสร้างภาพ
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Lightbox ─────────────────────────────────────────────── -->
+<div class="lightbox" id="lightbox">
+  <div class="lb-backdrop" id="lb-backdrop"></div>
+  <div class="lb-box">
+    <div class="lb-img-wrap">
+      <img id="lb-img" src="" alt="" />
+    </div>
+    <div class="lb-footer">
+      <div class="lb-info">
+        <span class="ver-badge" id="lb-ver-badge">V2</span>
+        <span class="lb-filename" id="lb-filename">—</span>
+      </div>
+      <div class="lb-actions">
+        <div class="lb-nav">
+          <button class="lb-nav-btn" id="lb-prev" title="ก่อนหน้า">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="lb-counter" id="lb-counter">1 / 1</span>
+          <button class="lb-nav-btn" id="lb-next" title="ถัดไป">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <button class="btn-dl-lb" id="lb-download">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          ดาวน์โหลด
+        </button>
+        <button class="lb-close" id="lb-close" title="ปิด">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────
+const STORAGE_KEY = 'ai_render_tasks';
+const POLL_MS     = 3000;
+
+// ── State ──────────────────────────────────────────────────────
+let taskData     = {};       // task_id → task object
+let allImages    = [];       // flat list of all {url, filename, version, created_at, taskId}
+let filteredImgs = [];       // currently filtered list
+let currentFilter = 'all';
+let pollTimer    = null;
+let lbIndex      = 0;        // current lightbox image index
+
+// ── localStorage helpers ───────────────────────────────────────
+function getTaskIds() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveTaskIds(ids) { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); }
+
+// ── Fetch one task ────────────────────────────────────────────
+async function fetchTask(taskId) {
+  const resp = await fetch(`/task/${taskId}`);
+  if (resp.status === 404) return null;
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  return resp.json();
+}
+
+// ── Poll all tasks ─────────────────────────────────────────────
+async function pollAll() {
+  const ids = getTaskIds();
+  if (!ids.length) { renderGallery(); return; }
+
+  for (const id of ids) {
+    const current = taskData[id];
+    if (current && (current.status === 'done' || current.status === 'error')) continue;
+    try {
+      const data = await fetchTask(id);
+      taskData[id] = data === null
+        ? { ...(taskData[id]||{}), task_id: id, status: 'error', images: [] }
+        : data;
+    } catch(e) {
+      taskData[id] = { ...(taskData[id]||{}), task_id: id, status: 'error', images: [] };
+    }
+  }
+
+  buildImageList();
+  renderGallery();
+
+  const all     = ids.map(id => taskData[id]).filter(Boolean);
+  const pending = all.filter(t => t.status === 'queued' || t.status === 'processing');
+  if (pending.length > 0) {
+    setPollActive(true);
+  } else {
+    setPollActive(false);
+  }
+}
+
+// ── Build flat image list from all tasks ──────────────────────
+function buildImageList() {
+  const ids = getTaskIds();
+  allImages = [];
+
+  for (const id of ids) {
+    const task = taskData[id];
+    if (!task || !task.images || !task.images.length) continue;
+    if (task.status !== 'done') continue;
+
+    for (const img of task.images) {
+      const url = buildImageUrl(task.version, img);
+      allImages.push({
+        url,
+        filename: img.filename,
+        version:  task.version,
+        created_at: task.completed_at || task.created_at || '',
+        taskId:   id,
+      });
+    }
+  }
+
+  // Sort newest first
+  allImages.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  updateStats();
+}
+
+function buildImageUrl(version, img) {
+  let url = `/view/${version}/${encodeURIComponent(img.filename)}?type=${img.type||'output'}`;
+  if (img.subfolder) url += `&subfolder=${encodeURIComponent(img.subfolder)}`;
+  return url;
+}
+
+// ── Stats ──────────────────────────────────────────────────────
+function updateStats() {
+  const v2 = allImages.filter(i => i.version === 'v2').length;
+  const v3 = allImages.filter(i => i.version === 'v3').length;
+  const all = allImages.length;
+
+  document.getElementById('stat-all').textContent = all;
+  document.getElementById('stat-v2').textContent  = v2;
+  document.getElementById('stat-v3').textContent  = v3;
+
+  document.getElementById('count-all').textContent = all;
+  document.getElementById('count-v2').textContent  = v2;
+  document.getElementById('count-v3').textContent  = v3;
+
+  // Pending tasks
+  const ids = getTaskIds();
+  const pending = ids.filter(id => {
+    const t = taskData[id];
+    return !t || t.status === 'queued' || t.status === 'processing';
+  }).length;
+
+  const pendingChip = document.getElementById('stat-pending-chip');
+  pendingChip.style.display = pending ? 'flex' : 'none';
+  document.getElementById('stat-pending').textContent = pending;
+}
+
+// ── Filter tabs ────────────────────────────────────────────────
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentFilter = btn.dataset.filter;
+
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.remove('active', 'active-v2', 'active-v3');
+    });
+
+    if (currentFilter === 'all') btn.classList.add('active');
+    else if (currentFilter === 'v2') btn.classList.add('active-v2');
+    else if (currentFilter === 'v3') btn.classList.add('active-v3');
+
+    renderGallery();
+  });
+});
+
+// ── Render gallery ─────────────────────────────────────────────
+function renderGallery() {
+  const grid   = document.getElementById('gallery-grid');
+  const empty  = document.getElementById('empty-state');
+  const actRow = document.getElementById('action-row');
+  const pollRow = document.getElementById('poll-row');
+
+  const ids = getTaskIds();
+
+  if (!ids.length && Object.keys(taskData).length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    actRow.style.display = 'none';
+    pollRow.style.display = 'none';
+    return;
+  }
+
+  // Apply filter
+  if (currentFilter === 'all') {
+    filteredImgs = [...allImages];
+  } else {
+    filteredImgs = allImages.filter(i => i.version === currentFilter);
+  }
+
+  // Show pending count message if no images yet
+  const pendingCount = ids.filter(id => {
+    const t = taskData[id];
+    return !t || t.status === 'queued' || t.status === 'processing';
+  }).length;
+
+  if (filteredImgs.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    actRow.style.display = ids.length ? 'flex' : 'none';
+    if (currentFilter === 'all') {
+      document.getElementById('empty-title').textContent = pendingCount
+        ? `กำลังประมวลผล ${pendingCount} งาน…`
+        : 'ยังไม่มีรูปภาพ';
+      document.getElementById('empty-sub').textContent = pendingCount
+        ? 'รูปจะปรากฏที่นี่เมื่อเสร็จสิ้น'
+        : 'สร้างภาพก่อนจึงจะปรากฏที่นี่';
+    } else {
+      document.getElementById('empty-title').textContent = `ไม่มีรูปจาก ${currentFilter.toUpperCase()}`;
+      document.getElementById('empty-sub').textContent = `ลองเลือกดู "ทั้งหมด" หรือเปลี่ยนเวอร์ชัน`;
+    }
+    return;
+  }
+
+  empty.style.display  = 'none';
+  actRow.style.display = 'flex';
+  pollRow.style.display = 'flex';
+
+  grid.innerHTML = filteredImgs.map((item, idx) => `
+    <div class="gallery-item" data-idx="${idx}" data-url="${item.url}" data-fname="${item.filename}">
+      <img
+        src="${item.url}"
+        alt="${item.filename}"
+        loading="lazy"
+        onerror="this.closest('.gallery-item').style.display='none'"
+      />
+      <div class="item-overlay">
+        <div class="item-meta">
+          <div class="item-badges">
+            <span class="ver-badge ver-badge-${item.version}">${item.version.toUpperCase()}</span>
+            <span class="item-time">${timeAgo(item.created_at)}</span>
+          </div>
+          <div class="item-actions">
+            <button class="btn-icon btn-dl-item" data-url="${item.url}" data-name="${item.filename}" title="ดาวน์โหลด">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Bind click — open lightbox
+  grid.querySelectorAll('.gallery-item').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target.closest('.btn-dl-item')) return; // handled separately
+      openLightbox(parseInt(el.dataset.idx));
+    });
+  });
+
+  // Bind download buttons
+  grid.querySelectorAll('.btn-dl-item').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      triggerDownload(btn.dataset.url, btn.dataset.name);
+    });
+  });
+}
+
+// ── Lightbox ───────────────────────────────────────────────────
+const lightbox   = document.getElementById('lightbox');
+const lbImg      = document.getElementById('lb-img');
+const lbFilename = document.getElementById('lb-filename');
+const lbVerBadge = document.getElementById('lb-ver-badge');
+const lbCounter  = document.getElementById('lb-counter');
+const lbPrev     = document.getElementById('lb-prev');
+const lbNext     = document.getElementById('lb-next');
+const lbDownload = document.getElementById('lb-download');
+
+function openLightbox(idx) {
+  lbIndex = idx;
+  showLbImage();
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function showLbImage() {
+  const item = filteredImgs[lbIndex];
+  if (!item) return;
+  lbImg.src = item.url;
+  lbFilename.textContent = item.filename;
+  lbVerBadge.textContent = item.version.toUpperCase();
+  lbVerBadge.className   = `ver-badge ver-badge-${item.version}`;
+  lbCounter.textContent  = `${lbIndex + 1} / ${filteredImgs.length}`;
+  lbPrev.disabled = lbIndex === 0;
+  lbNext.disabled = lbIndex === filteredImgs.length - 1;
+  lbDownload.onclick = () => triggerDownload(item.url, item.filename);
+}
+
+lbPrev.addEventListener('click', () => { if (lbIndex > 0) { lbIndex--; showLbImage(); } });
+lbNext.addEventListener('click', () => { if (lbIndex < filteredImgs.length - 1) { lbIndex++; showLbImage(); } });
+document.getElementById('lb-close').addEventListener('click', closeLightbox);
+document.getElementById('lb-backdrop').addEventListener('click', closeLightbox);
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'ArrowLeft')  { lbPrev.click(); }
+  if (e.key === 'ArrowRight') { lbNext.click(); }
+  if (e.key === 'Escape')     { closeLightbox(); }
+});
+
+// ── Poll control ───────────────────────────────────────────────
+function setPollActive(on) {
+  clearInterval(pollTimer);
+  const dot = document.getElementById('poll-dot');
+  const msg = document.getElementById('poll-msg');
+
+  if (on) {
+    pollTimer = setInterval(pollAll, POLL_MS);
+    dot.classList.remove('idle');
+    msg.textContent = 'กำลังอัปเดตอัตโนมัติ…';
+  } else {
+    dot.classList.add('idle');
+    msg.textContent = 'โหลดครบแล้ว';
+  }
+}
+
+// ── Clear history ──────────────────────────────────────────────
+document.getElementById('btn-clear').addEventListener('click', () => {
+  if (!confirm('ลบประวัติทั้งหมดออกจากหน้านี้? (ไม่ลบไฟล์บนเซิร์ฟเวอร์)')) return;
+  const ids = getTaskIds();
+  const active = ids.filter(id => {
+    const t = taskData[id];
+    return t && (t.status === 'queued' || t.status === 'processing');
+  });
+  saveTaskIds(active);
+  taskData = Object.fromEntries(active.map(id => [id, taskData[id]]));
+  allImages = [];
+  buildImageList();
+  renderGallery();
+});
+
+// ── Download ───────────────────────────────────────────────────
+function triggerDownload(url, filename) {
+  const a = document.createElement('a');
+  a.href = url; a.download = filename || 'render.png';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function timeAgo(iso) {
+  if (!iso) return '';
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60)    return `${Math.floor(diff)}s`;
+  if (diff < 3600)  return `${Math.floor(diff/60)}m`;
+  if (diff < 86400) return `${Math.floor(diff/3600)}h`;
+  return `${Math.floor(diff/86400)}d`;
+}
+
+// ── Init ───────────────────────────────────────────────────────
+async function init() {
+  const ids = getTaskIds();
+  if (!ids.length) {
+    document.getElementById('gallery-grid').innerHTML = '';
+    document.getElementById('empty-state').style.display = 'block';
+    document.getElementById('poll-row').style.display = 'none';
+    updateStats();
+    return;
+  }
+
+  document.getElementById('poll-row').style.display = 'flex';
+  document.getElementById('poll-msg').textContent = 'กำลังโหลดรูปภาพ…';
+
+  await pollAll();
+
+  // Keep polling if any task still pending
+  const anyPending = ids.some(id => {
+    const t = taskData[id];
+    return !t || t.status === 'queued' || t.status === 'processing';
+  });
+
+  setPollActive(anyPending);
+}
+
+init();
+</script>
+</body>
+</html>
